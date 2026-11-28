@@ -48,3 +48,4 @@ All photos are from [Unsplash](https://unsplash.com) under the [Unsplash License
 | `content/original.jpg` | https://images.unsplash.com/photo-1522335579687-9c718c5184d7 |
 | `content/cut.jpg` | https://images.unsplash.com/photo-1543352632-5a4b24e4d2a6 |
 | `content/home.jpg` | https://images.unsplash.com/photo-1760084081757-6f918c08403b |
+| `challenges/hero.jpg` | https://images.unsplash.com/photo-1754475118668-64ac3f3b2559 |

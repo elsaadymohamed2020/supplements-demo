@@ -21,7 +21,15 @@ export default function ChallengesPage() {
   return (
     <div className="pb-10">
       <section className="relative overflow-hidden border-b border-line">
-        <div className="slashes absolute inset-0 opacity-70" aria-hidden />
+        {/* athlete photo on the end side, faded into the page toward the headline */}
+        <motion.div initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.4, ease: EASE }} className="absolute inset-y-0 end-0 w-full lg:w-[60%]" aria-hidden>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/challenges/hero.jpg" alt="" className="h-full w-full object-cover object-[50%_20%] opacity-35 contrast-125 grayscale lg:opacity-75" />
+          <div className="absolute inset-0 bg-volt/15 mix-blend-color" />
+          <div className="absolute inset-0 bg-gradient-to-l from-transparent via-canvas/50 to-canvas rtl:bg-gradient-to-r" />
+          <div className="absolute inset-0 bg-gradient-to-t from-canvas via-transparent to-canvas/50" />
+        </motion.div>
+        <div className="slashes absolute inset-0 opacity-50" aria-hidden />
         <div className="absolute -top-32 end-0 h-80 w-80 rounded-full bg-volt/20 blur-[100px]" aria-hidden />
         <div className="wrap relative py-14 lg:py-20">
           <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="eyebrow mb-4">
