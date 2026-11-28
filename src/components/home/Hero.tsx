@@ -120,7 +120,7 @@ export function Hero() {
 
           {/* live challenge chip */}
           {live && (
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.95, duration: 0.8, ease: EASE }} className="absolute -end-2 bottom-24 sm:-end-8">
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.95, duration: 0.8, ease: EASE }} className="absolute bottom-20 start-3 max-w-[calc(100%-1.5rem)] sm:bottom-24 sm:start-auto sm:-end-8">
               <Link href={`/challenges/${live.id}`} className="flex items-center gap-3 rounded-full border border-volt/40 bg-canvas/90 py-2 pe-4 ps-2 shadow-volt backdrop-blur-md">
                 <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-volt text-on-volt">
                   <Flame size={17} />

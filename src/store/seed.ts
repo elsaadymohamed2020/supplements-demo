@@ -93,7 +93,8 @@ export function seedState(): State {
       const lines = 1 + (r() > 0.6 ? 1 : 0) + (r() > 0.88 ? 1 : 0);
       const items: OrderItem[] = [];
       for (let j = 0; j < lines; j++) {
-        const p = PRODUCTS.find((x) => x.id === pickProduct(r))!;
+        const pid = pickProduct(r);
+        const p = PRODUCTS.find((x) => x.id === pid)!;
         if (items.some((it) => it.pid === p.id)) continue;
         const size = pick(r, p.sizes);
         items.push({ pid: p.id, size: size.id, flavor: p.flavors ? pick(r, p.flavors).id : undefined, qty: r() > 0.85 ? 2 : 1, price: size.price });
