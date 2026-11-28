@@ -37,7 +37,7 @@ const SLIDES: Slide[] = [
   {
     pid: 'whey-isolate',
     flavor: 'van',
-    tub: { accent: '#f1e3b8', word: 'ISO WHEY', sub: '27G PROTEIN', spec: '2 LB · 30 SERVINGS' },
+    tub: { accent: '#f1e3b8', word: 'ISO WHEY', sub: '27G PROTEIN', spec: '2 LB · 30 SERVINGS', xl: true },
     big: { ar: 'بروتين', en: 'PROTEIN' },
     line: { ar: '٢٧ جم بروتين نضيف في السكوب', en: '27 g clean protein per scoop' },
   },

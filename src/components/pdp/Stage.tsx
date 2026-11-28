@@ -131,7 +131,7 @@ export function PdpStage({ p, flavor, onFlavor, top, className }: StageProps) {
                 transition={{ duration: 0.6, ease: EASE }}
                 style={{ transformPerspective: 900 }}
               >
-                <ProductArt p={p} flavor={flavor} className="h-full w-full drop-shadow-[0_40px_40px_rgba(0,0,0,0.35)]" />
+                <ProductArt p={p} flavor={flavor} className="h-full w-full" />
               </motion.div>
             </AnimatePresence>
           </div>

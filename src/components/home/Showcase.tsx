@@ -120,7 +120,7 @@ export function ScrollStory() {
             <motion.div className="absolute inset-[6%] rounded-full border-2 border-dashed border-black/20" style={{ rotate: ring }} />
             <div className="absolute inset-[14%] rounded-full bg-black/10" />
             <motion.div style={{ scale, rotate, y }} className="absolute inset-0">
-              <ProductArt p={p} flavor="blue" className="h-full w-full drop-shadow-[0_40px_40px_rgba(0,0,0,0.35)]" />
+              <ProductArt p={p} flavor="blue" className="h-full w-full" />
             </motion.div>
           </div>
 

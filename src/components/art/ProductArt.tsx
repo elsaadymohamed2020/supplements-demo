@@ -1,6 +1,7 @@
 'use client';
 
-import { useId, type CSSProperties } from 'react';
+import { useId, useState, type CSSProperties } from 'react';
+import { renderKey } from './three/spec';
 import type { Product } from '@/data/catalog';
 import { accentOf, artOf, hexToHsl, hsl, isLight, type Art } from '@/data/art';
 
@@ -12,7 +13,26 @@ const BODY: CSSProperties = { fontFamily: 'var(--font-body), system-ui, sans-ser
 
 type Props = { p: Product; flavor?: string; className?: string; style?: CSSProperties };
 
+/** Studio render baked from the 3D models (public/renders); falls back to the vector art if missing. */
 export function ProductArt({ p, flavor, className, style }: Props) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return <ProductArtSvg p={p} flavor={flavor} className={className} style={style} />;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={`/renders/${renderKey(p, flavor)}.webp`}
+      alt=""
+      draggable={false}
+      loading="lazy"
+      decoding="async"
+      onError={() => setFailed(true)}
+      className={className}
+      style={{ objectFit: 'contain', ...style }}
+    />
+  );
+}
+
+export function ProductArtSvg({ p, flavor, className, style }: Props) {
   const uid = useId().replace(/:/g, '');
   const art = artOf(p);
   const accent = accentOf(p, flavor);
