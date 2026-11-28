@@ -141,7 +141,9 @@ export function Sheet({ open, onClose, title, children, footer, wide }: { open: 
                 <X size={16} />
               </button>
             </div>
-            <div className="slim-scroll flex-1 overflow-y-auto p-5">{children}</div>
+            <div data-lenis-prevent className="slim-scroll flex-1 overflow-y-auto p-5">
+              {children}
+            </div>
             {footer && <div className="border-t border-line p-5">{footer}</div>}
           </motion.div>
         </motion.div>
@@ -162,6 +164,7 @@ export function Modal({ open, onClose, title, children, size = 'md' }: { open: b
             ref={ref}
             role="dialog"
             aria-modal="true"
+            data-lenis-prevent
             className={cn('slim-scroll relative max-h-[92svh] w-full overflow-y-auto rounded-t-3xl bg-canvas shadow-float ring-1 ring-line sm:rounded-3xl', size === 'sm' ? 'max-w-[420px]' : size === 'lg' ? 'max-w-[720px]' : 'max-w-[560px]')}
             initial={{ y: 40, opacity: 0, scale: 0.98 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}

@@ -80,6 +80,18 @@ export function Footer() {
           </ul>
         </div>
       </div>
+      {/* giant wordmark */}
+      <div className="overflow-hidden border-t border-line" aria-hidden>
+        <motion.p
+          initial={{ y: '40%', opacity: 0 }}
+          whileInView={{ y: 0, opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 1, ease: EASE }}
+          className="h-display select-none whitespace-nowrap bg-gradient-to-b from-white/[0.14] to-white/0 bg-clip-text pt-6 text-center text-[19vw] leading-[0.8] text-transparent"
+        >
+          {n(BRAND.name)}
+        </motion.p>
+      </div>
       <div className="wrap flex flex-col items-center justify-between gap-3 border-t border-line py-6 text-caption text-subtle sm:flex-row">
         <p>
           © {new Date().getFullYear()} {n(BRAND.name)} · {t('ديمو: البيانات والدفع تجريبيين', 'Demo: data and payments are simulated')}

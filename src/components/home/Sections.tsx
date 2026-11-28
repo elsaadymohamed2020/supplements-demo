@@ -5,17 +5,29 @@ import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpLeft, ArrowUpRight, Battery, Check, Dumbbell, Flame, Heart, HeartPulse, ShieldCheck, Sparkles, Timer, Trophy, Users, Zap } from 'lucide-react';
 import { BRAND } from '@/config/brand';
-import { CATS, GOALS, productById, type Goal } from '@/data/catalog';
+import { CATS, GOALS, productById, type CatId, type Goal } from '@/data/catalog';
 import { ARTICLES } from '@/data/content';
 import { useLang } from '@/context/LangContext';
 import { challengeStatus, leaderboard, scoreOf, useStore, type Challenge } from '@/store/store';
 import { CH_STATUS } from '@/lib/labels';
 import { cn, daysBetween, EASE, todayISO } from '@/lib/utils';
 import { Avatar, BrandAvatar, Pill, Skeleton } from '@/components/ui';
-import { ProductCard } from '@/components/site/ProductCard';
+import { ProductCard, ProductStage } from '@/components/site/ProductCard';
 import { Reveal, SectionHead } from '@/components/site/Section';
 
-const GOAL_ICON: Record<Goal, typeof Dumbbell> = { muscle: Dumbbell, strength: Zap, energy: Battery, cut: Flame, recovery: Timer, health: HeartPulse };
+const CAT_REP: Record<CatId, string> = {
+  creatine: 'creatine-mono',
+  protein: 'whey-isolate',
+  preworkout: 'preworkout-volt',
+  gainer: 'mass-gainer',
+  aminos: 'bcaa',
+  health: 'omega3',
+  accessories: 'shaker',
+  boxes: 'box-tank',
+};
+const CAT_FLAVOR: Partial<Record<CatId, string>> = { protein: 'straw', accessories: 'volt' };
+
+const GOAL_ICON: Record<Goal, typeof Dumbbell> ={ muscle: Dumbbell, strength: Zap, energy: Battery, cut: Flame, recovery: Timer, health: HeartPulse };
 
 export function useArrow() {
   const { lang } = useLang();
@@ -29,18 +41,18 @@ export function Categories() {
     <section className="wrap pt-16">
       <SectionHead eyebrow={t('الأقسام', 'Categories')} title={t('كل اللي محتاجه للجيم', 'Everything for the gym')} />
       <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0 lg:grid-cols-8">
-        {CATS.map((c, i) => (
-          <Reveal key={c.id} delay={i * 0.04} className="w-[38%] shrink-0 snap-start sm:w-auto">
-            <Link href={`/shop?cat=${c.id}`} className="group block">
-              <div className="relative aspect-square overflow-hidden rounded-3xl border border-line bg-raised">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={c.img} alt="" loading="lazy" className="h-full w-full object-cover opacity-80 transition duration-700 group-hover:scale-110 group-hover:opacity-100" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
-                <span className="absolute inset-x-3 bottom-3 text-small font-extrabold text-white">{n(c.name)}</span>
-              </div>
-            </Link>
-          </Reveal>
-        ))}
+        {CATS.map((c, i) => {
+          const rep = productById(CAT_REP[c.id])!;
+          return (
+            <Reveal key={c.id} delay={i * 0.04} className="w-[38%] shrink-0 snap-start sm:w-auto">
+              <Link href={`/shop?cat=${c.id}`} className="group block">
+                <ProductStage p={rep} flavor={CAT_FLAVOR[c.id]} className="aspect-square rounded-3xl" artClass="!h-[78%] !w-[78%] -translate-y-[6%] transition-transform duration-700 ease-out group-hover:-translate-y-[10%] group-hover:scale-110 group-hover:rotate-3">
+                  <span className="absolute inset-x-3 bottom-3 rounded-full bg-black/70 px-3 py-1.5 text-center text-caption font-extrabold text-white backdrop-blur">{n(c.name)}</span>
+                </ProductStage>
+              </Link>
+            </Reveal>
+          );
+        })}
       </div>
     </section>
   );
@@ -163,12 +175,10 @@ export function BoxSpotlight() {
             </div>
           </Reveal>
           <Reveal delay={0.1} className="relative">
-            <div className="relative mx-auto aspect-square max-w-[460px] overflow-hidden rounded-[2rem] border border-line">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p.img} alt="" className="h-full w-full object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-tr from-black/50 to-transparent" />
-              <span className="absolute end-4 top-4 flex h-24 w-24 items-center justify-center rounded-full bg-volt text-center text-on-volt shadow-volt">
-                <span className="absolute inset-1.5 animate-spin-slow rounded-full border-2 border-dashed border-on-volt/30" />
+            <div className="relative mx-auto aspect-square max-w-[480px]">
+              <ProductStage p={p} className="absolute inset-0 rounded-[2rem]" artClass="!h-[84%] !w-[84%] animate-float" />
+              <span className="absolute end-4 top-4 flex h-24 w-24 items-center justify-center rounded-full bg-black text-center text-volt shadow-float">
+                <span className="absolute inset-1.5 animate-spin-slow rounded-full border-2 border-dashed border-volt/40" />
                 <span className="num text-[1.3rem] leading-none" dir="ltr">
                   -{Math.round((1 - size.price / size.compare!) * 100)}%
                 </span>

@@ -1,22 +1,24 @@
 'use client';
 
-import { Hero, Ticker } from '@/components/home/Hero';
-import { AboutBrand, BestSellers, BoxSpotlight, Categories, ChallengesStrip, CommunityStrip, ContentTips, Goals, VerifyBand } from '@/components/home/Sections';
+import { HeroStage } from '@/components/home/HeroStage';
+import { Ticker } from '@/components/home/Hero';
+import { AboutBrand, BoxSpotlight, Categories, ContentTips, Goals } from '@/components/home/Sections';
+import { ProductRail, ScrollStory } from '@/components/home/Showcase';
+import { Bento } from '@/components/home/Bento';
 
 export default function Home() {
   return (
     <>
-      <Hero />
+      <HeroStage />
       <Ticker />
       <Categories />
-      <BestSellers />
+      <ProductRail />
+      <ScrollStory />
       <Goals />
       <BoxSpotlight />
-      <ChallengesStrip />
-      <CommunityStrip />
+      <Bento />
       <AboutBrand />
       <ContentTips />
-      <VerifyBand />
     </>
   );
 }

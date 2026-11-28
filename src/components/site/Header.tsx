@@ -74,6 +74,13 @@ export function Header() {
   const path = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [bump, setBump] = useState(false);
+
+  useEffect(() => {
+    const b = () => setBump(true);
+    window.addEventListener('cart-bump', b);
+    return () => window.removeEventListener('cart-bump', b);
+  }, []);
 
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 10);
@@ -120,14 +127,23 @@ export function Header() {
               <User size={16} />
               {ready && me ? <span className="max-w-[90px] truncate">{me.name.split(' ')[0]}</span> : <span>{t('حسابي', 'Account')}</span>}
             </Link>
-            <button type="button" onClick={() => setCartOpen(true)} className="relative flex h-10 items-center gap-2 rounded-full bg-volt px-3.5 text-on-volt transition-shadow hover:shadow-volt" aria-label={t('السلة', 'Cart')}>
+            <motion.button
+              id="cart-btn"
+              type="button"
+              animate={bump ? { scale: [1, 1.22, 0.94, 1] } : { scale: 1 }}
+              transition={{ duration: 0.45 }}
+              onAnimationComplete={() => setBump(false)}
+              onClick={() => setCartOpen(true)}
+              className="relative flex h-10 items-center gap-2 rounded-full bg-volt px-3.5 text-on-volt transition-shadow hover:shadow-volt"
+              aria-label={t('السلة', 'Cart')}
+            >
               <ShoppingBag size={17} strokeWidth={2.4} />
               <AnimatePresence mode="popLayout">
                 <motion.span key={cartCount} initial={{ y: -10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 10, opacity: 0 }} className="num min-w-[1ch] text-[0.95rem]">
                   {ready ? cartCount : 0}
                 </motion.span>
               </AnimatePresence>
-            </button>
+            </motion.button>
           </div>
         </div>
       </header>
