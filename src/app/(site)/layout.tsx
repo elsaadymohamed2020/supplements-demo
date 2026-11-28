@@ -1,9 +1,10 @@
 import { Header } from '@/components/site/Header';
 import { CartDrawer } from '@/components/site/CartDrawer';
-import { Footer, FloatingWhatsApp } from '@/components/site/Footer';
+import { Footer } from '@/components/site/Footer';
 import { FlyLayer } from '@/components/site/FlyToCart';
 import { SmoothScroll } from '@/components/site/SmoothScroll';
 import { Intro } from '@/components/site/Intro';
+import { Assistant } from '@/components/assistant/Assistant';
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -14,7 +15,8 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <main className="min-h-[60vh]">{children}</main>
       <Footer />
       <CartDrawer />
-      <FloatingWhatsApp />
+      {/* the Coach replaces the old floating WhatsApp button; WhatsApp lives inside the panel */}
+      <Assistant />
       <FlyLayer />
     </>
   );
