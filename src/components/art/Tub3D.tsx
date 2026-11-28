@@ -126,7 +126,8 @@ function shadowTexture() {
   return new THREE.CanvasTexture(c);
 }
 
-function Tub({ spec, dragRef }: { spec: TubSpec; dragRef: React.MutableRefObject<{ v: number; dragging: boolean }> }) {
+type Drag = { v: number; delta: number; dragging: boolean };
+function Tub({ spec, dragRef }: { spec: TubSpec; dragRef: React.MutableRefObject<Drag> }) {
   const group = useRef<THREE.Group>(null);
   const spin = useRef<THREE.Group>(null);
   const [shown, setShown] = useState(spec);
@@ -163,9 +164,20 @@ function Tub({ spec, dragRef }: { spec: TubSpec; dragRef: React.MutableRefObject
         swap.current = null;
       }
     } else {
-      if (!d.dragging) d.v += (0.22 - d.v) * Math.min(1, dt * 1.5);
-      s.userData.base = (s.userData.base ?? 0) + d.v * dt;
-      s.rotation.y = s.userData.base;
+      let base: number = s.userData.base ?? 0;
+      base += d.delta;
+      d.delta = 0;
+      if (!d.dragging) {
+        d.v *= Math.pow(0.05, dt); // fling decays
+        if (Math.abs(d.v) > 0.35) base += d.v * dt;
+        else {
+          // settle on the front label with a gentle sway
+          const front = Math.round(base / (Math.PI * 2)) * Math.PI * 2;
+          base += (front + Math.sin(t * 0.55) * 0.42 - base) * Math.min(1, dt * 2);
+        }
+      }
+      s.userData.base = base;
+      s.rotation.y = base;
     }
     if (rim.current) rim.current.color.set(shown.accent);
   });
@@ -214,7 +226,7 @@ function Rig() {
 }
 
 export default function Tub3D({ spec, className, onReady }: { spec: TubSpec; className?: string; onReady?: () => void }) {
-  const drag = useRef({ v: 0.22, dragging: false });
+  const drag = useRef<Drag>({ v: 0, delta: 0, dragging: false });
   const last = useRef(0);
   const wrap = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
@@ -248,7 +260,8 @@ export default function Tub3D({ spec, className, onReady }: { spec: TubSpec; cla
         if (!drag.current.dragging) return;
         const dx = e.clientX - last.current;
         last.current = e.clientX;
-        drag.current.v = dx * 0.35;
+        drag.current.delta += dx * 0.012;
+        drag.current.v = dx * 0.9;
       }}
       onPointerUp={() => (drag.current.dragging = false)}
       onPointerCancel={() => (drag.current.dragging = false)}
