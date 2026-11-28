@@ -40,6 +40,7 @@ export type Flow =
   | { kind: 'stack'; step: 'goal' | 'level' | 'budget'; goal?: Goal; level?: 'beginner' | 'regular' | 'advanced' }
   | { kind: 'training'; step: 'days' | 'place'; days?: number }
   | { kind: 'nutrition'; step: 'weight' | 'goal'; weight?: number }
+  | { kind: 'size'; product?: string }
   | null;
 
 /** what the brain can see about the store (passed in by the UI from the live store) */

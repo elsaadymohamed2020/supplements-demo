@@ -3,7 +3,7 @@ import { DEFAULT_STOCK, PRODUCTS } from '@/data/catalog';
 import { addDays, pick, rng, todayISO } from '@/lib/utils';
 import type { Challenge, Channel, Coupon, Member, Order, OrderItem, OrderStatus, Participation, PayMethod, PayStatus, Post, State, Submission } from './types';
 
-export const STATE_VERSION = 1;
+export const STATE_VERSION = 2;
 const l = (ar: string, en: string): L => ({ ar, en });
 
 const FIRST: [string, string][] = [
@@ -42,6 +42,8 @@ const POP: [string, number][] = [
   ['creatine-mono', 22], ['whey-isolate', 14], ['whey-blend', 10], ['box-tank', 9], ['preworkout-volt', 8], ['box-brother', 6],
   ['shaker', 9], ['bcaa', 6], ['mass-gainer', 5], ['smartwatch', 6], ['box-starter', 5], ['creatine-hcl', 4], ['straps', 5],
   ['omega3', 4], ['l-carnitine', 3], ['multivitamin', 3], ['belt', 2], ['box-shred', 3],
+  ['tee-pump', 8], ['hoodie', 5], ['shorts-train', 4], ['joggers', 3], ['tank-stringer', 3], ['tee-compression', 2], ['leggings', 2],
+  ['gloves', 3], ['wraps', 3], ['bottle', 4], ['bands', 2], ['jump-rope', 2], ['knee-sleeves', 1], ['gym-bag', 2],
 ];
 const POP_TOTAL = POP.reduce((s, [, w]) => s + w, 0);
 function pickProduct(r: () => number) {

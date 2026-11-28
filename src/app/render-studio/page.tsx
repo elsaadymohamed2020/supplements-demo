@@ -14,8 +14,12 @@ import { allRenderJobs, specOf } from '@/components/art/three/spec';
 
 const W = 960;
 const H = 1200;
-const SCALE: Partial<Record<ModelSpec['kind'], number>> = { watch: 0.68, belt: 0.95, straps: 0.88, box: 0.86, tubXL: 0.94, shaker: 0.98 };
-const TURN: Partial<Record<ModelSpec['kind'], number>> = { box: -0.55, watch: -0.32, belt: 0, straps: 0 };
+const SCALE: Partial<Record<ModelSpec['kind'], number>> = {
+  watch: 0.68, belt: 0.95, straps: 0.88, box: 0.86, tubXL: 0.94, shaker: 0.98,
+  tee: 0.84, tank: 0.88, hoodie: 0.82, shorts: 1.15, joggers: 0.92, leggings: 0.95,
+  gloves: 0.95, wraps: 1.2, sleeve: 1.05, bands: 1.0, rope: 1.0, bag: 0.92, jug: 1.0,
+};
+const TURN: Partial<Record<ModelSpec['kind'], number>> = { box: -0.55, watch: -0.32, belt: 0, straps: 0, gloves: -0.15, bag: -0.45, bands: 0, rope: 0, wraps: -0.2, sleeve: -0.2 };
 
 function LookAt() {
   const { camera } = useThree();
@@ -54,7 +58,9 @@ function RenderStudio() {
 
   const run = async () => {
     setBusy(true);
-    const jobs = allRenderJobs(PRODUCTS);
+    // ?only=tee-pump,hoodie limits the run to those products
+    const only = new URLSearchParams(window.location.search).get('only')?.split(',');
+    const jobs = allRenderJobs(only ? PRODUCTS.filter((p) => only.includes(p.id)) : PRODUCTS);
     for (const j of jobs) {
       setSpec(specOf(j.p, j.flavor));
       await frame();

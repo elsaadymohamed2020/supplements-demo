@@ -20,14 +20,15 @@ type Sort = 'popular' | 'low' | 'high' | 'rating';
 
 const l = (ar: string, en: string): L => ({ ar, en });
 const CAT_COPY: Record<CatId | 'all', L> = {
-  all: l('كل اللي محتاجه عشان تتمرن صح: مكملات أصلية وعدة جيم، متوصلة لحد باب البيت.', 'Everything you need to train right: original supplements and gym kit, delivered to your door.'),
+  all: l('كل اللي محتاجه عشان تتمرن صح: مكملات أصلية وملابس رياضية وعدة جيم، متوصلة لحد باب البيت.', 'Everything you need to train right: original supplements, activewear and gym kit, delivered to your door.'),
   creatine: l('أكتر مكمل اتعمل عليه أبحاث للقوة والأداء. ٥ جرام في اليوم وخلاص.', 'The most researched supplement for strength and performance. 5 g a day, that’s it.'),
   protein: l('أيزوليت وبلند بطعوم هتحبها، عشان توصل لهدف البروتين كل يوم.', 'Isolate and blends in flavours you’ll love, to hit your protein target every day.'),
   preworkout: l('طاقة وتركيز وبامب من أول سِت، من غير هبوط بعد التمرين.', 'Energy, focus and pump from the first set, with no crash after.'),
   gainer: l('سعرات نضيفة وبروتين عالي للي جسمه رفيع وعايز يزود.', 'Clean calories and serious protein for hard gainers.'),
   aminos: l('استشفاء وترطيب خلال التمرين وبعده، ورفيقك في التنشيف.', 'Recovery and hydration during and after training, and your cutting sidekick.'),
   health: l('الأساسيات اليومية: فيتامينات وأوميجا ٣ لجسم شغال صح.', 'The daily basics: vitamins and omega-3 for a body that runs right.'),
-  accessories: l('شيكر وستراب وحزام وساعة ذكية: عدة الجيم كاملة.', 'Shaker, straps, belt and a smartwatch: the full gym kit.'),
+  apparel: l('FORMETAK Wear: تيشيرتات وهوديز وشورتات وليجن بخامات بتتنفس وطبعة فورمتك.', 'FORMETAK Wear: tees, hoodies, shorts and leggings in breathable fabrics with the FORMETAK print.'),
+  accessories: l('جوانتي وركبة وستراب وحزام وشنطة وزجازة: كل عدة التمرين في مكان واحد.', 'Gloves, sleeves, straps, belts, bags and bottles: all your training kit in one place.'),
   boxes: l('بوكسات متجمعة بعناية بسعر أوفر من القطاعي، وشحنها مجاني.', 'Curated boxes for less than buying separately, with free delivery.'),
 };
 

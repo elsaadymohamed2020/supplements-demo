@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type PointerEvent, type ReactNode } from 'react';
 import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
-import type { Product } from '@/data/catalog';
+import { isKit, type Product } from '@/data/catalog';
 import { accentOf, stageAccentOf, artOf } from '@/data/art';
 import { useLang } from '@/context/LangContext';
 import { ProductArt, stageStyle } from '@/components/art/ProductArt';
@@ -146,7 +146,7 @@ export function PdpStage({ p, flavor, onFlavor, top, className }: StageProps) {
 
       <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-3 sm:inset-x-6 sm:bottom-6">
         <div className="min-w-0 text-black">
-          <p className="caps text-[0.68rem] opacity-60">{fl ? (p.cat === 'accessories' ? t('اللون', 'Colour') : t('الطعم', 'Flavour')) : t('العبوة', 'Pack')}</p>
+          <p className="caps text-[0.68rem] opacity-60">{fl ? (isKit(p) ? t('اللون', 'Colour') : t('الطعم', 'Flavour')) : t('العبوة', 'Pack')}</p>
           <AnimatePresence mode="wait" initial={false}>
             <motion.p
               key={fl?.id ?? 'spec'}
@@ -161,7 +161,7 @@ export function PdpStage({ p, flavor, onFlavor, top, className }: StageProps) {
           </AnimatePresence>
         </div>
         {p.flavors && p.flavors.length > 1 && onFlavor && (
-          <div className="flex shrink-0 items-center gap-1.5 rounded-full bg-black/80 p-1.5 backdrop-blur" role="radiogroup" aria-label={t('اختار الطعم', 'Choose flavour')}>
+          <div className="flex shrink-0 items-center gap-1.5 rounded-full bg-black/80 p-1.5 backdrop-blur" role="radiogroup" aria-label={isKit(p) ? t('اختار اللون', 'Choose colour') : t('اختار الطعم', 'Choose flavour')}>
             {p.flavors.map((f) => (
               <button
                 key={f.id}

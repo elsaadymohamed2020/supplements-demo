@@ -161,6 +161,24 @@ export function Assistant() {
     [flow, ctx, botSay, open],
   );
 
+  /* the rest of the site can open the coach with a ready question (see ./ask.ts) */
+  const sendRef = useRef(send);
+  useEffect(() => {
+    sendRef.current = send;
+  }, [send]);
+  useEffect(() => {
+    const on = (e: Event) => {
+      const q = (e as CustomEvent<string>).detail;
+      setOpen(true);
+      setNudge(false);
+      setUnread(false);
+      sessionStorage.setItem(NUDGE_KEY, '1');
+      window.setTimeout(() => sendRef.current(q), 420);
+    };
+    window.addEventListener('ask-coach', on);
+    return () => window.removeEventListener('ask-coach', on);
+  }, []);
+
   const openPanel = () => {
     setOpen(true);
     setNudge(false);

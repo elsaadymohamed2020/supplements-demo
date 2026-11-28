@@ -436,6 +436,8 @@ function gear(id: string, ar: string, en: string, sAr: string, sEn: string, pric
 }
 
 export const productById = (id: string) => PRODUCTS.find((p) => p.id === id);
+/** wear and gear pick a colour (not a flavour) */
+export const isKit = (p: Pick<Product, 'cat'>) => p.cat === 'accessories' || p.cat === 'apparel';
 export const sizeOf = (p: Product, sizeId: string) => p.sizes.find((s) => s.id === sizeId) ?? p.sizes[0];
 export const DEFAULT_STOCK: Record<string, number> = {
   'creatine-mono': 46, 'creatine-hcl': 14, 'whey-isolate': 22, 'whey-blend': 31, 'mass-gainer': 9, 'preworkout-volt': 18,

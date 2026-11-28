@@ -5,6 +5,7 @@ import { Ticker } from '@/components/home/Hero';
 import { AboutBrand, BoxSpotlight, Categories, ContentTips, Goals } from '@/components/home/Sections';
 import { ProductRail, ScrollStory } from '@/components/home/Showcase';
 import { Bento } from '@/components/home/Bento';
+import { WearDrop } from '@/components/home/Wear';
 
 export default function Home() {
   return (
@@ -16,6 +17,7 @@ export default function Home() {
       <ScrollStory />
       <Goals />
       <BoxSpotlight />
+      <WearDrop />
       <Bento />
       <AboutBrand />
       <ContentTips />

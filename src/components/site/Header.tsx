@@ -14,6 +14,7 @@ import { SideSwitch } from '@/components/SideSwitch';
 
 export const NAV = [
   { href: '/shop', ar: 'المتجر', en: 'Shop' },
+  { href: '/shop?cat=apparel', ar: 'الملابس', en: 'Activewear' },
   { href: '/shop?cat=boxes', ar: 'البوكسات', en: 'Boxes' },
   { href: '/challenges', ar: 'التحديات', en: 'Challenges' },
   { href: '/community', ar: 'المجتمع', en: 'Community' },

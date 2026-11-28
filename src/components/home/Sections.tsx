@@ -22,10 +22,11 @@ const CAT_REP: Record<CatId, string> = {
   gainer: 'mass-gainer',
   aminos: 'bcaa',
   health: 'omega3',
+  apparel: 'hoodie',
   accessories: 'shaker',
   boxes: 'box-tank',
 };
-const CAT_FLAVOR: Partial<Record<CatId, string>> = { protein: 'straw', accessories: 'volt' };
+const CAT_FLAVOR: Partial<Record<CatId, string>> = { protein: 'straw', accessories: 'volt', apparel: 'volt' };
 
 const GOAL_ICON: Record<Goal, typeof Dumbbell> ={ muscle: Dumbbell, strength: Zap, energy: Battery, cut: Flame, recovery: Timer, health: HeartPulse };
 
@@ -40,7 +41,7 @@ export function Categories() {
   return (
     <section className="wrap pt-16">
       <SectionHead eyebrow={t('الأقسام', 'Categories')} title={t('كل اللي محتاجه للجيم', 'Everything for the gym')} />
-      <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0 lg:grid-cols-8">
+      <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-9">
         {CATS.map((c, i) => {
           const rep = productById(CAT_REP[c.id])!;
           return (

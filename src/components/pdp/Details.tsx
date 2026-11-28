@@ -96,7 +96,7 @@ type Tab = 'about' | 'use' | 'faq';
 export function Details({ p, size }: { p: Product; size: Size }) {
   const { t, n, money } = useLang();
   const [tab, setTab] = useState<Tab>('about');
-  const supplement = !['accessories', 'boxes'].includes(p.cat);
+  const supplement = !['accessories', 'apparel', 'boxes'].includes(p.cat);
   const tabs: { k: Tab; l: string }[] = [
     { k: 'about', l: t('عن المنتج', 'Overview') },
     { k: 'use', l: t('طريقة الاستخدام', 'How to use') },

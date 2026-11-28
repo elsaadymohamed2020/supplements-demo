@@ -1,7 +1,7 @@
 'use client';
 
 import type { Product, Size } from '@/data/catalog';
-import { CATS } from '@/data/catalog';
+import { CATS, isKit } from '@/data/catalog';
 import { artOf } from '@/data/art';
 import { useLang } from '@/context/LangContext';
 import { cn } from '@/lib/utils';
@@ -61,11 +61,16 @@ export function SpecSheet({ p, size, className }: { p: Product; size: Size; clas
   const art = artOf(p);
   const cat = CATS.find((c) => c.id === p.cat);
   const rows = [
-    { k: t('الحجم', 'Size'), v: n(size.label) },
+    { k: p.cat === 'apparel' ? t('المقاس', 'Size') : t('الحجم', 'Size'), v: n(size.label) },
     ...(art.spec ? [{ k: t('العبوة', 'Pack'), v: art.spec, ltr: true }] : []),
     ...(cat ? [{ k: t('القسم', 'Category'), v: n(cat.name) }] : []),
-    ...(p.flavors ? [{ k: p.cat === 'accessories' ? t('الألوان', 'Colours') : t('الطعوم', 'Flavours'), v: p.flavors.map((f) => n(f.name)).join(' · ') }] : []),
-    { k: t('الأصالة', 'Authenticity'), v: t('أصلي ١٠٠٪', '100% original') },
+    ...(p.flavors ? [{ k: isKit(p) ? t('الألوان', 'Colours') : t('الطعوم', 'Flavours'), v: p.flavors.map((f) => n(f.name)).join(' · ') }] : []),
+    ...(p.cat === 'apparel'
+      ? [
+          { k: t('الغسيل', 'Care'), v: t('بارد ومقلوب، من غير مجفف', 'Cold, inside out, no dryer') },
+          { k: t('الاستبدال', 'Exchange'), v: t('مقاس تاني مجانًا خلال ١٤ يوم', 'Free size swap within 14 days') },
+        ]
+      : [{ k: t('الأصالة', 'Authenticity'), v: t('أصلي ١٠٠٪', '100% original') }]),
   ];
   return (
     <div className={cn('rounded-[1.6rem] border border-line bg-surface p-5 sm:p-6', className)}>

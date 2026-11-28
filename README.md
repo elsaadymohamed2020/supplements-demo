@@ -1,6 +1,6 @@
 # فورمتك | Formetak: supplements store demo
 
-A pitch demo for a gym-supplements seller: **store + community + challenges**, plus an **admin dashboard**. Arabic-first (RTL) with an English toggle, prices in EGP, and a mobile-first layout.
+A pitch demo for a gym-supplements seller that also sells **FORMETAK Wear** (activewear) and gym gear: **store + community + challenges**, plus an **admin dashboard**. Arabic-first (RTL) with an English toggle, prices in EGP, and a mobile-first layout.
 
 > Everything here is a demo. Data lives in the browser's `localStorage`, and payments are mocked. No card is charged and no transfer is made.
 
@@ -16,10 +16,11 @@ npm run build
 
 | Side | Route | What's there |
 |---|---|---|
-| Store | `/` | Hero, categories, best sellers, shop by goal, the Tank Box, live challenge leaderboard, community, brand story, tips, "verify your tub" |
+| Store | `/` | Hero, categories, best sellers, shop by goal, the Tank Box, the FORMETAK Wear drop (live colour switch), live challenge leaderboard, community, brand story, tips, "verify your tub" |
 | | `/shop` | Catalog with category, goal and search filters plus sorting |
-| | `/product/[id]` | Flavour and size variants with price per serving, nutrition facts, box contents, frequently bought together, reviews, mobile sticky add-to-cart |
+| | `/product/[id]` | Flavour or colour and size variants (S–XXL pills with a weight guide for clothing) with price per serving, nutrition facts, box contents, frequently bought together, reviews, mobile sticky add-to-cart |
 | | Cart drawer | Two-stage progress (free delivery from EGP 1,500, then a free shaker from EGP 3,000), upsells, order via WhatsApp |
+| | Coach (floating, every page) | Offline assistant: stack recommender, workout and nutrition plans, clothing size guide (height + weight), glove and knee-sleeve sizing, order lookup, store FAQ |
 | | `/checkout` | Delivery details (Egyptian governorates), mock payments: cash on delivery, card (with a mock 3-D Secure step), InstaPay, Vodafone Cash, Fawry reference. Coupons (`WELCOME10`) |
 | | `/order/[id]`, `/track` | Confirmation and a live tracking timeline that updates when the admin changes the status |
 | | `/challenges`, `/challenges/[id]` | Join, daily check-in (streak), submit a score with video (reviewed by the admin), customers-only draw (every order is an entry), gym-vs-gym teams, leaderboard and podium, prizes |
@@ -37,7 +38,7 @@ Both sides share one store (`src/store/store.tsx`), which syncs across tabs. An 
 - `src/store/seed.ts`: seeded orders, members, challenges, posts and coupons.
 - `src/app/globals.css`: colour tokens (`--volt` is the brand accent).
 - `public/images/`: lifestyle photos (see `public/images/CREDITS.md`, Unsplash License).
-- **Product images** are studio renders of procedural 3D models (`src/components/art/three/models.tsx`), baked to `public/renders/*.webp`, one per product and flavour. After changing products, colours or the brand name, run `npm run dev`, open `/render-studio` and press **Render all** (dev only). The homepage hero renders the same model live in WebGL (drag to spin).
+- **Product images** are studio renders of procedural 3D models (`src/components/art/three/models.tsx` for packaging, `wear.tsx` for clothing and gear), baked to `public/renders/*.webp`, one per product and flavour or colour. After changing products, colours or the brand name, run `npm run dev`, open `/render-studio` and press **Render all** (dev only); `/render-studio?only=hoodie,gloves` re-renders just those products. The homepage hero renders the same model live in WebGL (drag to spin).
 - Real product photos can replace the renders at any time. See `AI_IMAGE_PROMPTS.md` for prompts that match the site's look.
 
 ## Stack

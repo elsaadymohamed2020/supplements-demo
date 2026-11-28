@@ -6,7 +6,8 @@ import { notFound } from 'next/navigation';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Minus, Package, Plus, ShieldCheck, ShoppingBag, Truck, Wallet, Zap } from 'lucide-react';
 import { BRAND } from '@/config/brand';
-import { CATS, productById, type Product, type Size } from '@/data/catalog';
+import { CATS, isKit, productById, type Product, type Size } from '@/data/catalog';
+import { askCoach } from '@/components/assistant/ask';
 import { accentOf, isLight } from '@/data/art';
 import { useLang } from '@/context/LangContext';
 import { useStore } from '@/store/store';
@@ -48,7 +49,9 @@ export function ProductView({ id }: { id: string }) {
   const per = size.servings ? Math.round(size.price / size.servings) : null;
   const points = Math.floor(size.price * qty * BRAND.pointsPerEGP);
   const off = size.compare ? Math.round((1 - size.price / size.compare) * 100) : 0;
-  const flavorLabel = p.cat === 'accessories' ? t('اللون', 'Colour') : t('الطعم', 'Flavour');
+  const flavorLabel = isKit(p) ? t('اللون', 'Colour') : t('الطعم', 'Flavour');
+  const wear = p.cat === 'apparel';
+  const pills = p.sizes.length > 1 && p.sizes.every((z) => !z.servings && z.label.en.length <= 3);
   const bestValue = p.sizes.length > 1 && p.sizes.every((s) => s.servings) ? p.sizes.reduce((a, b) => (b.price / b.servings! < a.price / a.servings! ? b : a)).id : null;
 
   useEffect(() => {
@@ -64,7 +67,18 @@ export function ProductView({ id }: { id: string }) {
   }, []);
 
   const pair = useMemo(() => {
-    const pid = p.cat === 'creatine' ? 'shaker' : p.id === 'shaker' ? 'creatine-mono' : p.cat === 'boxes' ? 'preworkout-volt' : 'creatine-mono';
+    const pid =
+      p.cat === 'apparel'
+        ? ['hoodie', 'joggers'].includes(p.id)
+          ? 'gym-bag'
+          : 'bottle'
+        : p.cat === 'creatine'
+          ? 'shaker'
+          : p.id === 'shaker'
+            ? 'creatine-mono'
+            : p.cat === 'boxes'
+              ? 'preworkout-volt'
+              : 'creatine-mono';
     return products.find((x) => x.id === pid && x.id !== p.id);
   }, [p, products]);
   const related = products.filter((x) => x.id !== p.id && (x.cat === p.cat || x.goals.some((g) => p.goals.includes(g)))).slice(0, 4);
@@ -81,7 +95,9 @@ export function ProductView({ id }: { id: string }) {
   const perks = [
     { Icon: Truck, h: t('توصيل لكل المحافظات', 'Nationwide delivery'), s: t(`٢٤–٧٢ ساعة · مجاني فوق ${money(BRAND.freeShippingOver)}`, `24–72 h · free over ${money(BRAND.freeShippingOver)}`) },
     { Icon: Wallet, h: t('ادفع عند الاستلام', 'Pay on delivery'), s: t('أو كارت، إنستاباي، فودافون كاش', 'or card, InstaPay, Vodafone Cash') },
-    { Icon: ShieldCheck, h: t('أصلي ١٠٠٪', '100% original'), s: t('كود تحقق على كل علبة', 'Verification code on every tub') },
+    wear
+      ? { Icon: ShieldCheck, h: t('استبدال المقاس مجانًا', 'Free size exchange'), s: t('خلال ١٤ يوم من الاستلام', 'Within 14 days of delivery') }
+      : { Icon: ShieldCheck, h: t('أصلي ١٠٠٪', '100% original'), s: t('كود تحقق على كل علبة', 'Verification code on every tub') },
     { Icon: Zap, h: t('نقاط مع كل أوردر', 'Points on every order'), s: t(`+${points} نقطة على الطلب ده`, `+${points} points on this order`) },
   ];
 
@@ -200,7 +216,45 @@ export function ProductView({ id }: { id: string }) {
             )}
 
             {/* sizes */}
-            {p.sizes.length > 1 && (
+            {pills && (
+              <div className="mt-7">
+                <div className="mb-3 flex items-baseline justify-between gap-3">
+                  <p className="text-small font-bold text-muted">
+                    {t('المقاس', 'Size')}: <span className="text-ink">{n(size.label)}</span>
+                  </p>
+                  {wear && <span className="text-caption text-subtle">{t('استبدال مجاني', 'Free exchange')}</span>}
+                </div>
+                <div className={cn('grid gap-2', p.sizes.length >= 5 ? 'grid-cols-5' : 'grid-cols-4')} role="radiogroup" aria-label={t('المقاس', 'Size')}>
+                  {p.sizes.map((z) => {
+                    const on = z.id === size.id;
+                    return (
+                      <button
+                        key={z.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        onClick={() => setSizeId(z.id)}
+                        className={cn('relative flex h-12 items-center justify-center rounded-full border text-small font-extrabold transition-colors', on ? 'border-transparent text-on-volt' : 'border-line-strong text-ink hover:border-ink')}
+                      >
+                        {on && <motion.span layoutId="pdp-size" className="absolute inset-0 rounded-full bg-volt" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+                        <span className="num relative" dir="ltr">
+                          {z.label.en}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {wear && (
+                  <p className="mt-3 text-caption leading-relaxed text-muted">
+                    {t('على حسب وزنك: S لحد ٦٥ كجم · M ‏٦٥–٧٥ · L ‏٧٥–٨٥ · XL ‏٨٥–٩٥ · XXL فوق ٩٥.', 'By weight: S up to 65 kg · M 65–75 · L 75–85 · XL 85–95 · XXL 95+.')}{' '}
+                    <button type="button" onClick={() => askCoach(t('مقاسي إيه في ' + n(p.name) + '؟', 'What size should I get in the ' + n(p.name) + '?'))} className="font-bold text-volt underline-offset-4 hover:underline">
+                      {t('اسأل الكوتش عن مقاسك', 'Ask the coach your size')}
+                    </button>
+                  </p>
+                )}
+              </div>
+            )}
+            {p.sizes.length > 1 && !pills && (
               <div className="mt-7">
                 <p className="mb-3 text-small font-bold text-muted">
                   {t('الحجم', 'Size')}: <span className="text-ink">{n(size.label)}</span>

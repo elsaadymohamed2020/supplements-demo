@@ -1,7 +1,7 @@
 /* FORMETAK Coach: offline brain (no network). Intent detection over Egyptian Arabic + English,
    guided flows (stack recommender, training plan, nutrition plan), store FAQ, order lookup. */
 import { BRAND } from '@/config/brand';
-import { PRODUCTS, productById, type Goal } from '@/data/catalog';
+import { PRODUCTS, isKit, productById, type Goal } from '@/data/catalog';
 import { ORDER_STATUS, PAY_STATUS } from '@/lib/labels';
 import type { BrainContext, BrainReply, Card, Flow, Lang, NutritionPlan, TrainingPlan } from './types';
 
@@ -55,6 +55,7 @@ const W = {
   safety: ['امان', 'امن', 'خطر', 'مضر', 'ضرر', 'اعراض', 'safe', 'side effect', 'harm', 'dangerous'],
   loading: ['تحميل', 'loading', 'load'],
   timing: ['امتي', 'قبل', 'بعد', 'وقت', 'when', 'before', 'after', 'timing'],
+  size: ['مقاس', 'مقاسي', 'المقاس', 'مقاسات', 'size', 'sizing', 'what fits', 'fit me'],
 };
 
 const GOAL_WORDS: Record<Goal, string[]> = {
@@ -71,6 +72,23 @@ function detectGoal(t: string): Goal | undefined {
 }
 
 const PRODUCT_WORDS: [string[], string[]][] = [
+  // FORMETAK Wear + gym gear (before the boxes: "tank top" must not hit the TANK box)
+  [['حمالات', 'سترينجر', 'stringer', 'tank top', 'singlet'], ['tank-stringer']],
+  [['كومبريشن', 'ضاغط', 'compression'], ['tee-compression']],
+  [['هودي', 'سويت شيرت', 'hoodie', 'sweatshirt'], ['hoodie']],
+  [['تيشيرت', 'تي شيرت', 'تيشرت', 'تشيرت', 'tshirt', 't-shirt', 't shirt', ' tee', 'tee '], ['tee-pump', 'tee-compression']],
+  [['شورت', 'shorts', 'short '], ['shorts-train']],
+  [['جوجر', 'ترينج', 'بنطلون', 'jogger', 'sweatpants', 'track pants'], ['joggers']],
+  [['ليجن', 'ليقن', 'legging', 'tights'], ['leggings']],
+  [['جوانتي', 'جوانتيه', 'جلفز', 'قفاز', 'glove'], ['gloves']],
+  [['رباط معصم', 'معصم', 'wrist wrap', 'wraps'], ['wraps']],
+  [['ركبه', 'نى سليف', 'knee'], ['knee-sleeves']],
+  [['استك', 'اساتك', 'باند', 'resistance band', 'bands'], ['bands']],
+  [['حبل', 'jump rope', 'skipping', 'rope'], ['jump-rope']],
+  [['شنطه', 'حقيبه', 'gym bag', 'duffel', ' bag'], ['gym-bag']],
+  [['زجازه', 'ازازه', 'قزازه', 'زمزميه', 'water bottle', 'bottle'], ['bottle']],
+  [['ملابس', 'لبس', 'هدوم', 'clothes', 'clothing', 'apparel', 'activewear', 'gym wear', 'outfit'], ['tee-pump', 'hoodie', 'joggers', 'shorts-train']],
+  [['مستلزمات', 'عده الجيم', 'اكسسوارات', 'gym gear', 'accessories', 'equipment'], ['gloves', 'knee-sleeves', 'wraps', 'straps']],
   [['بوكس الدبابه', 'الدبابه', 'tank box', 'tank'], ['box-tank']],
   [['الاخ الصالح', 'brother'], ['box-brother']],
   [['بوكس البدايه', 'starter'], ['box-starter']],
@@ -105,7 +123,7 @@ export const QUICK_ACTIONS = (lang: Lang) => [
   { label: T(lang, 'طلبي وصل فين؟', 'Where’s my order?'), prompt: T(lang, 'طلبي وصل فين؟', 'Where is my order?'), icon: 'order' as const },
   { label: T(lang, 'التحديات وسحب الآيفون', 'Challenges & iPhone draw'), prompt: T(lang, 'إيه التحديات اللي شغالة وسحب الآيفون؟', 'What challenges are live and how does the iPhone draw work?'), icon: 'trophy' as const },
 ];
-const MENU = (lang: Lang) => [T(lang, 'رشحلي ستاك', 'Recommend a stack'), T(lang, 'جدول تمرين', 'Workout plan'), T(lang, 'نظام أكل', 'Nutrition plan'), T(lang, 'كلم الفريق', 'Talk to the team')];
+const MENU = (lang: Lang) => [T(lang, 'رشحلي ستاك', 'Recommend a stack'), T(lang, 'جدول تمرين', 'Workout plan'), T(lang, 'نظام أكل', 'Nutrition plan'), T(lang, 'مقاسي في اللبس', 'My clothing size'), T(lang, 'كلم الفريق', 'Talk to the team')];
 
 export function welcome(ctx: BrainContext): BrainReply {
   const { lang } = ctx;
@@ -113,8 +131,8 @@ export function welcome(ctx: BrainContext): BrainReply {
   return {
     text: T(
       lang,
-      `${hi}\nأنا كوتش فورمتك، مدربك الشخصي هنا. أرشحلك الستاك المظبوط لهدفك، أعملك جدول تمرين ونظام أكل، وأتابعلك طلبك لحد باب البيت.\nقولي هدفك ونبدأ… مع فورمتك كله كسبان 💪`,
-      `${hi}\nI’m the FORMETAK Coach, your personal trainer here. I’ll find the right stack for your goal, build your workout and nutrition plan, and track your order to your door.\nTell me your goal and let’s get to work. With FORMETAK, everybody wins 💪`,
+      `${hi}\nأنا كوتش فورمتك، مدربك الشخصي هنا. أرشحلك الستاك المظبوط لهدفك، أعملك جدول تمرين ونظام أكل، أساعدك تختار مقاسك في لبس فورمتك، وأتابعلك طلبك لحد باب البيت.\nقولي هدفك ونبدأ… مع فورمتك كله كسبان 💪`,
+      `${hi}\nI’m the FORMETAK Coach, your personal trainer here. I’ll find the right stack for your goal, build your workout and nutrition plan, pick your size in FORMETAK Wear, and track your order to your door.\nTell me your goal and let’s get to work. With FORMETAK, everybody wins 💪`,
     ),
     flow: null,
   };
@@ -141,11 +159,11 @@ const BUDGET_CHIPS = (lang: Lang): [number, string][] => [
 
 const STACKS: Record<Goal, { beginner: string[]; regular: string[]; advanced: string[]; box?: string }> = {
   muscle: { beginner: ['creatine-mono', 'whey-blend', 'shaker'], regular: ['whey-isolate', 'creatine-mono', 'shaker'], advanced: ['whey-isolate', 'creatine-mono', 'preworkout-volt', 'mass-gainer'], box: 'box-tank' },
-  cut: { beginner: ['whey-isolate', 'multivitamin', 'shaker'], regular: ['whey-isolate', 'l-carnitine', 'multivitamin'], advanced: ['whey-isolate', 'preworkout-volt', 'l-carnitine', 'bcaa'], box: 'box-shred' },
-  strength: { beginner: ['creatine-mono', 'straps', 'shaker'], regular: ['creatine-mono', 'preworkout-volt', 'straps'], advanced: ['creatine-mono', 'preworkout-volt', 'belt', 'straps'], box: 'box-tank' },
+  cut: { beginner: ['whey-isolate', 'multivitamin', 'jump-rope'], regular: ['whey-isolate', 'l-carnitine', 'jump-rope'], advanced: ['whey-isolate', 'preworkout-volt', 'l-carnitine', 'bcaa'], box: 'box-shred' },
+  strength: { beginner: ['creatine-mono', 'straps', 'gloves'], regular: ['creatine-mono', 'preworkout-volt', 'straps', 'wraps'], advanced: ['creatine-mono', 'preworkout-volt', 'belt', 'knee-sleeves'], box: 'box-tank' },
   energy: { beginner: ['bcaa', 'multivitamin', 'shaker'], regular: ['preworkout-volt', 'bcaa', 'creatine-mono'], advanced: ['preworkout-volt', 'creatine-mono', 'bcaa'], box: 'box-shred' },
   recovery: { beginner: ['bcaa', 'omega3', 'whey-blend'], regular: ['bcaa', 'whey-isolate', 'omega3'], advanced: ['whey-isolate', 'bcaa', 'omega3', 'multivitamin'] },
-  health: { beginner: ['multivitamin', 'omega3'], regular: ['multivitamin', 'omega3', 'whey-blend'], advanced: ['multivitamin', 'omega3', 'whey-isolate'] },
+  health: { beginner: ['multivitamin', 'omega3', 'bottle'], regular: ['multivitamin', 'omega3', 'whey-blend'], advanced: ['multivitamin', 'omega3', 'whey-isolate'] },
 };
 
 const REASON: Record<string, [string, string]> = {
@@ -163,6 +181,13 @@ const REASON: Record<string, [string, string]> = {
   straps: ['قبضة أقوى في السحب والديدليفت', 'a stronger grip on pulls and deadlifts'],
   belt: ['ثبات للظهر في الأوزان التقيلة', 'core support on heavy lifts'],
   smartwatch: ['تتابع بيها نبضك وتمرينك', 'track heart rate and workouts'],
+  gloves: ['قبضة أحسن ومن غير كالو', 'better grip, no calluses'],
+  wraps: ['ثبات للمعصم في البنش والضغط', 'wrist support on bench and presses'],
+  'knee-sleeves': ['دفا وثبات للركبة في السكوات التقيل', 'warm, supported knees on heavy squats'],
+  bands: ['وارم أب وتمرين في البيت', 'warm-ups and home training'],
+  'jump-rope': ['أسرع كارديو بيحرق في أي مكان', 'the fastest fat-burning cardio, anywhere'],
+  bottle: ['تشرب مياتك على مدار اليوم', 'hit your water target all day'],
+  'gym-bag': ['مكان للجزمة ومكان للمكملات', 'room for shoes and supplements'],
 };
 
 function buildStack(goal: Goal, level: 'beginner' | 'regular' | 'advanced', budget: number) {
@@ -439,6 +464,70 @@ function faqGainer(lang: Lang): BrainReply {
   };
 }
 
+/* ---------- size guide (FORMETAK Wear + sized gear) ---------- */
+const SIZES = ['S', 'M', 'L', 'XL', 'XXL'] as const;
+function sizeFor(weight: number, height?: number) {
+  let i = weight < 65 ? 0 : weight < 75 ? 1 : weight < 85 ? 2 : weight < 95 ? 3 : 4;
+  if (height && height >= 186 && i < 4) i++; // tall frames need the extra length
+  if (height && height <= 165 && weight < 80 && i > 0) i--;
+  return SIZES[i];
+}
+/** height (cm) and weight (kg) from free text: "178 سم و 80 كجم", "1.78 / 80", "وزني 95" */
+function readBody(raw: string) {
+  let s = raw.replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d)));
+  let height: number | undefined;
+  const m = /\b([12])[.,](\d{2})\b/.exec(s);
+  if (m) {
+    height = Number(m[1] + m[2]);
+    s = s.replace(m[0], ' ');
+  }
+  const nums = (s.match(/\d{2,3}/g) ?? []).map(Number);
+  const t = norm(s);
+  if (!height && nums.length >= 2) height = nums.find((n) => n >= 140 && n <= 220);
+  if (!height && nums.length === 1 && nums[0] >= 140 && nums[0] <= 220 && has(t, ['طول', 'سم', 'سنتي', 'cm', 'tall', 'height']) && !has(t, ['وزن', 'كيلو', 'كجم', 'kg', 'weigh'])) return { height: nums[0], weight: undefined };
+  const weight = nums.find((n) => n >= 40 && n <= 180 && n !== height);
+  return { height, weight };
+}
+function sizeIntro(pid: string | undefined, lang: Lang): BrainReply {
+  if (pid === 'gloves')
+    return {
+      text: T(lang, 'مقاس الجوانتي بمحيط كف إيدك (تحت الصوابع): S أقل من 19 سم · M من 19 لـ 21 · L من 21 لـ 23 · XL أكبر من 23. ولو بين مقاسين خد الأكبر.', 'Glove size goes by palm circumference (below the knuckles): S under 19 cm · M 19–21 · L 21–23 · XL over 23. Between two sizes, size up.'),
+      cards: [{ type: 'products', ids: ['gloves'] }],
+      flow: null,
+    };
+  if (pid === 'knee-sleeves')
+    return {
+      text: T(lang, 'الركبة بمحيطها وإنت واقف ورجلك مفرودة: S من 30 لـ 33 سم · M من 33 لـ 36 · L من 36 لـ 39 · XL من 39 لـ 42. لازم تبقى ضيقة شوية عشان تديك ثبات.', 'Knee sleeves go by knee circumference, standing with the leg straight: S 30–33 cm · M 33–36 · L 36–39 · XL 39–42. They should feel snug to give support.'),
+      cards: [{ type: 'products', ids: ['knee-sleeves'] }],
+      flow: null,
+    };
+  return {
+    text: T(lang, 'هقولك مقاسك في ثانية 👕 طولك ووزنك كام؟ (مثلًا: 178 سم و 80 كجم)', 'I’ll get your size in a second 👕 How tall are you and how much do you weigh? (e.g. 178 cm, 80 kg)'),
+    chips: [T(lang, '170 سم و 70 كجم', '170 cm, 70 kg'), T(lang, '178 سم و 82 كجم', '178 cm, 82 kg'), T(lang, '185 سم و 95 كجم', '185 cm, 95 kg')],
+    flow: { kind: 'size', product: pid },
+  };
+}
+function sizeStep(input: string, flow: Extract<Flow, { kind: 'size' }>, lang: Lang): BrainReply {
+  const { height, weight } = readBody(input);
+  if (!weight) return { ...sizeIntro(flow.product, lang), text: T(lang, 'محتاج وزنك على الأقل (وطولك لو تعرفه)، مثلًا: 175 سم و 78 كجم.', 'I need at least your weight (and height if you know it), e.g. 175 cm, 78 kg.'), flow };
+  const size = sizeFor(weight, height);
+  const pid = flow.product && productById(flow.product)?.cat === 'apparel' ? flow.product : undefined;
+  const note: Record<string, [string, string]> = {
+    'tee-pump': ['التيشيرت قصته أوفرسايز، فلو بتحبه مظبوط على جسمك خد مقاس أصغر.', 'The tee is cut oversized; size down if you like it closer to the body.'],
+    'tee-compression': ['الكومبريشن ضاغط، ولو أول مرة تلبسه وإنت بين مقاسين خد الأكبر.', 'Compression is tight; if it’s your first one and you’re between sizes, size up.'],
+    'tank-stringer': ['السترينجر واسع من الجنب، خد مقاسك العادي.', 'The stringer has open sides; take your usual size.'],
+    leggings: ['الليجن خصره عالي ومرن، ولو بين مقاسين خد الأصغر لثبات أحسن.', 'High-waisted and stretchy; between sizes, size down for a firmer hold.'],
+  };
+  const extra = pid && note[pid] ? note[pid][lang === 'ar' ? 0 : 1] : T(lang, 'القصة مريحة، فده مقاسك العادي في كل لبس فورمتك.', 'The fits are relaxed, so this is your size across FORMETAK Wear.');
+  const body = height ? T(lang, `على طول ${height} سم ووزن ${weight} كجم`, `For ${height} cm and ${weight} kg`) : T(lang, `على وزن ${weight} كجم`, `For ${weight} kg`);
+  return {
+    text: T(lang, `${body}، مقاسك ${size} 👕\n${extra}\nولو مجاش مظبوط، استبدال المقاس مجاني خلال 14 يوم.`, `${body}, your size is ${size} 👕\n${extra}\nIf it doesn’t fit, size swaps are free within 14 days.`),
+    cards: [{ type: 'products', ids: pid ? [pid] : ['tee-pump', 'hoodie', 'joggers'] }],
+    chips: [T(lang, 'مقاس الجوانتي', 'Glove size'), T(lang, 'رشحلي لبس للجيم', 'Recommend gym wear')],
+    flow: null,
+  };
+}
+
 /* ---------- main ---------- */
 export function reply(input: string, flow: Flow, ctx: BrainContext): BrainReply {
   const { lang } = ctx;
@@ -482,10 +571,11 @@ export function reply(input: string, flow: Flow, ctx: BrainContext): BrainReply 
   if (flow) {
     const override = has(t, W.human) || has(t, W.orderNoId);
     if (!override) {
-      const r = flow.kind === 'stack' ? stackStep(input, flow, lang) : flow.kind === 'training' ? trainingStep(input, flow, lang) : nutritionStep(input, flow, lang);
+      const r =
+        flow.kind === 'stack' ? stackStep(input, flow, lang) : flow.kind === 'training' ? trainingStep(input, flow, lang) : flow.kind === 'size' ? sizeStep(input, flow, lang) : nutritionStep(input, flow, lang);
       const stuck = r.flow === flow; // the step didn't understand the answer and is re-asking
       const offTopic =
-        has(t, [...W.payment, ...W.shipping, ...W.returns, ...W.original, ...W.points, ...W.challenge, ...W.draw, ...W.creatine, ...W.pre, ...W.steroids]) ||
+        has(t, [...W.payment, ...W.shipping, ...W.returns, ...W.original, ...W.points, ...W.challenge, ...W.draw, ...W.creatine, ...W.pre, ...W.steroids, ...W.size]) ||
         (flow.kind !== 'training' && has(t, W.training)) ||
         (flow.kind !== 'nutrition' && has(t, W.nutrition)) ||
         findProducts(t).length > 0 ||
@@ -521,6 +611,28 @@ export function reply(input: string, flow: Flow, ctx: BrainContext): BrainReply 
   if (pageP && has(t, ['بيتاخد مع', 'pairs', 'مع ايه'])) {
     const pair = pageP.cat === 'creatine' ? ['whey-isolate', 'shaker'] : pageP.cat === 'protein' ? ['creatine-mono', 'shaker'] : ['creatine-mono', 'whey-blend'];
     return { text: T(lang, 'الكومبو ده بيكمّل بعضه:', 'These pair well with it:'), cards: [{ type: 'products', ids: pair, stack: true }], flow: null };
+  }
+
+  // size guide: answer straight away when the message already has the numbers
+  if (has(t, W.size) || has(t, ['اختار مقاس', 'S ولا M', 'M ولا L', 'L ولا XL'])) {
+    const named = findProducts(t).find((id) => isKit(productById(id)!));
+    const pid = named ?? (pageP && isKit(pageP) ? pageP.id : undefined);
+    if (pid === 'gloves' || pid === 'knee-sleeves') return sizeIntro(pid, lang);
+    if (readBody(input).weight) return sizeStep(input, { kind: 'size', product: pid }, lang);
+    return sizeIntro(pid, lang);
+  }
+  // wear / gear recommendations (not the supplement stack)
+  const kitIds = findProducts(t).filter((id) => isKit(productById(id)!));
+  if (kitIds.length && has(t, W.recommend)) {
+    const wear = kitIds.some((id) => productById(id)!.cat === 'apparel');
+    return {
+      text: wear
+        ? T(lang, 'دول أكتر لبس بيتطلب من FORMETAK Wear 👇 خامات بتتنفس، مقاسات من S لـ XXL، واستبدال المقاس مجاني.', 'These are the FORMETAK Wear best sellers 👇 Breathable fabrics, sizes S to XXL, and free size swaps.')
+        : T(lang, 'دي العدة اللي بتفرق في التمرين 👇', 'This is the kit that makes a difference in training 👇'),
+      cards: [{ type: 'products', ids: wear ? ['tee-pump', 'hoodie', 'joggers'] : ['gloves', 'knee-sleeves', 'wraps'] }],
+      chips: [T(lang, 'مقاسي إيه؟', 'What’s my size?'), T(lang, 'رشحلي ستاك', 'Recommend a stack')],
+      flow: null,
+    };
   }
 
   // guided flows
@@ -560,7 +672,7 @@ export function reply(input: string, flow: Flow, ctx: BrainContext): BrainReply 
       cards: [{ type: 'link', href: '/checkout', label: T(lang, 'كمّل طلبك', 'Go to checkout') }],
       flow: null,
     };
-  if (has(t, W.returns)) return { text: T(lang, 'تقدر ترجّع أو تستبدل خلال 14 يوم طالما العلبة لسه مقفولة. كلّم الفريق على واتساب وهيظبطولك.', 'You can return or exchange within 14 days as long as the tub is still sealed. Message the team on WhatsApp and they’ll sort it out.'), cards: [{ type: 'whatsapp', text: T(lang, 'عايز أرجّع/أستبدل منتج', 'I’d like to return/exchange a product') }], flow: null };
+  if (has(t, W.returns)) return { text: T(lang, 'تقدر ترجّع أو تستبدل خلال 14 يوم: المكملات طالما العلبة لسه مقفولة، واللبس والعدة طالما بالتيكت. واستبدال المقاس في اللبس مجاني. كلّم الفريق على واتساب وهيظبطولك.', 'You can return or exchange within 14 days: supplements while the tub is sealed, wear and gear with the tags on. Size swaps on clothing are free. Message the team on WhatsApp and they’ll sort it out.'), cards: [{ type: 'whatsapp', text: T(lang, 'عايز أرجّع/أستبدل منتج', 'I’d like to return/exchange a product') }], flow: null };
   if (has(t, W.original)) return { text: T(lang, 'كل منتجاتنا أصلية ١٠٠٪، وكل علبة عليها كود تحقق. ادخله في صفحة التحقق وتعرف في ثانية، وكمان تاخد 50 نقطة.', 'Everything we sell is 100% original, and every tub carries a verification code. Enter it on the verify page for an instant check, plus 50 points.'), cards: [{ type: 'link', href: '/verify', label: T(lang, 'اتأكد من منتجك', 'Verify your product') }], flow: null };
   if (has(t, W.points))
     return {
@@ -588,7 +700,11 @@ export function reply(input: string, flow: Flow, ctx: BrainContext): BrainReply 
         ids.length > 1 ? `Here’s what we have 👇 ${first.name.en} starts at ${money(lang, p.price)}.` : `${first.name.en}: ${first.short.en}. It’s ${money(lang, p.price)}${p.servings ? ` (${p.servings} servings)` : ''}.`,
       ),
       cards: [{ type: 'products', ids: ids.slice(0, 3) }],
-      chips: [T(lang, 'بيتاخد إزاي؟', 'How do I take it?'), T(lang, 'رشحلي ستاك', 'Recommend a stack')],
+      chips: isKit(first)
+        ? first.cat === 'apparel' || first.sizes.length > 1
+          ? [T(lang, 'مقاسي إيه؟', 'What’s my size?'), T(lang, 'رشحلي ستاك', 'Recommend a stack')]
+          : [T(lang, 'رشحلي لبس للجيم', 'Recommend gym wear'), T(lang, 'رشحلي ستاك', 'Recommend a stack')]
+        : [T(lang, 'بيتاخد إزاي؟', 'How do I take it?'), T(lang, 'رشحلي ستاك', 'Recommend a stack')],
       flow: null,
     };
   }
@@ -627,6 +743,13 @@ export function __selfTest() {
     ['how do I pay', en],
     ['iphone draw?', en],
     ['blah', en],
+    ['مقاسي إيه؟', ctx],
+    ['طولي 178 ووزني 82 مقاسي ايه في التيشيرت', ctx],
+    ['رشحلي لبس للجيم', ctx],
+    ['مقاس الجوانتي', ctx],
+    ['بكام الهودي', ctx],
+    ['tank top price', en],
+    ['What size should I get in the Compression Tee? 1.85 and 90kg', en],
   ];
   return samples.map(([q, c]) => `${q} → ${reply(q, null, c).text.split('\n')[0]}`);
 }
