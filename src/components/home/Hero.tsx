@@ -146,6 +146,7 @@ export function Ticker() {
   const items = [t('كرياتين', 'CREATINE'), t('واي بروتين', 'WHEY'), t('بري وورك أوت', 'PRE-WORKOUT'), t('بوكسات فورمتك', 'FORMETAK BOXES'), t('تحديات بجوايز', 'CHALLENGES'), t('توصيل لكل مصر', 'NATIONWIDE DELIVERY'), t('أصلي ١٠٠٪', '100% ORIGINAL')];
   const row = [...items, ...items];
   return (
+    <div className="overflow-hidden py-3">
     <div className="relative -rotate-1 overflow-hidden border-y border-volt/40 bg-volt py-3 text-on-volt" aria-hidden>
       <div className={dir === 'rtl' ? 'flex w-max animate-marquee-rtl gap-8' : 'flex w-max animate-marquee gap-8'}>
         {[...row, ...row].map((x, i) => (
@@ -154,6 +155,7 @@ export function Ticker() {
           </span>
         ))}
       </div>
+    </div>
     </div>
   );
 }
