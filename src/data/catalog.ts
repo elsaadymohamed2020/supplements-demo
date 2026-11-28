@@ -1,6 +1,6 @@
 import type { L } from '@/config/brand';
 
-export type CatId = 'creatine' | 'protein' | 'gainer' | 'preworkout' | 'aminos' | 'health' | 'accessories' | 'boxes';
+export type CatId = 'creatine' | 'protein' | 'gainer' | 'preworkout' | 'aminos' | 'health' | 'apparel' | 'accessories' | 'boxes';
 export type Goal = 'muscle' | 'strength' | 'energy' | 'cut' | 'recovery' | 'health';
 
 export type Size = { id: string; label: L; servings?: number; price: number; compare?: number };
@@ -31,7 +31,8 @@ export const CATS: { id: CatId; name: L; img: string }[] = [
   { id: 'gainer', name: { ar: 'ماس جينر', en: 'Mass gainer' }, img: '/images/cats/gainer.jpg' },
   { id: 'aminos', name: { ar: 'أحماض أمينية', en: 'Aminos' }, img: '/images/cats/aminos.jpg' },
   { id: 'health', name: { ar: 'فيتامينات وصحة', en: 'Vitamins & health' }, img: '/images/cats/health.jpg' },
-  { id: 'accessories', name: { ar: 'إكسسوارات', en: 'Gear' }, img: '/images/cats/accessories.jpg' },
+  { id: 'apparel', name: { ar: 'ملابس رياضية', en: 'Activewear' }, img: '/images/cats/accessories.jpg' },
+  { id: 'accessories', name: { ar: 'مستلزمات جيم', en: 'Gym gear' }, img: '/images/cats/accessories.jpg' },
   { id: 'boxes', name: { ar: 'بوكسات فورمتك', en: 'Formetak boxes' }, img: '/images/cats/boxes.jpg' },
 ];
 
@@ -58,6 +59,9 @@ const FL = {
   mango: { id: 'mango', name: { ar: 'مانجا', en: 'Mango' }, hex: '#f59e0b' },
   black: { id: 'black', name: { ar: 'أسود', en: 'Black' }, hex: '#111111' },
   volt: { id: 'volt', name: { ar: 'فولت', en: 'Volt' }, hex: '#d6ec1f' },
+  grey: { id: 'grey', name: { ar: 'رمادي', en: 'Grey' }, hex: '#6b7079' },
+  white: { id: 'white', name: { ar: 'أبيض', en: 'White' }, hex: '#ececea' },
+  olive: { id: 'olive', name: { ar: 'زيتي', en: 'Olive' }, hex: '#5b6340' },
 } satisfies Record<string, Flavor>;
 
 const lbl = (ar: string, en: string): L => ({ ar, en });
@@ -372,7 +376,64 @@ export const PRODUCTS: Product[] = [
     use: lbl('بري وورك أوت قبل التمرين، كارنيتين قبل الكارديو.', 'Pre-workout before lifting, carnitine before cardio.'),
     contents: [lbl('بري وورك أوت فولت', 'VOLT Pre-Workout'), lbl('إل كارنيتين ٥٠٠ مل', 'L-Carnitine 500 ml'), lbl('ملتي فيتامين', 'Multivitamin')],
   },
+
+  /* ---------- FORMETAK Wear: activewear ---------- */
+  ...wear([
+    ['tee-pump', 'تيشيرت أوفرسايز بامب', 'Oversized Pump Tee', 'قطن تقيل 240 جم، قصة واسعة للجيم والشارع', 'Heavy 240 gsm cotton, relaxed fit for gym and street', 550, [FL.black, FL.volt, FL.grey], 'best', 4.9, 264],
+    ['tank-stringer', 'حمالات سترينجر', 'Stringer Tank', 'فتحة واسعة تبيّن الشغل، خفيف ومريح', 'Deep cut to show the work, light and breathable', 400, [FL.black, FL.white, FL.volt], undefined, 4.7, 131],
+    ['tee-compression', 'تيشيرت كومبريشن', 'Compression Tee', 'ضاغط بيسحب العرق ويثبت العضلة', 'Sweat-wicking compression that locks muscles in', 650, [FL.black, FL.grey], 'new', 4.8, 98],
+    ['shorts-train', 'شورت تمرين', 'Training Shorts', 'خامة دراي فيت وجيب بسوستة للموبايل', 'Dry-fit fabric with a zipped phone pocket', 500, [FL.black, FL.grey, FL.olive], undefined, 4.7, 156],
+    ['joggers', 'بنطلون جوجر', 'Tapered Joggers', 'قصة ضيقة من تحت ومرن في الحركة', 'Tapered fit with four-way stretch', 850, [FL.black, FL.grey, FL.olive], undefined, 4.8, 112],
+    ['hoodie', 'هودي فورمتك', 'FORMETAK Hoodie', 'فليس تقيل من جوه للشتا والوارم أب', 'Heavy brushed fleece for winter and warm-ups', 1250, [FL.black, FL.grey, FL.volt], 'best', 4.9, 187],
+    ['leggings', 'ليجن سيملس', 'Seamless Leggings', 'خصر عالي وخامة مش شفافة في السكوات', 'High waist, squat-proof fabric', 750, [FL.black, FL.grey, FL.olive], 'new', 4.8, 76],
+  ]),
+
+  /* ---------- gym gear ---------- */
+  gear('gloves', 'جوانتي جيم', 'Training Gloves', 'قبضة أحسن ومن غير كالو', 'Better grip, no calluses', 350, ['S', 'M', 'L', 'XL'], [FL.black], 4.6, 143, ['strength']),
+  gear('wraps', 'رباط معصم', 'Wrist Wraps', 'ثبات للمعصم في البنش والشولدر بريس', 'Wrist support for bench and overhead press', 250, null, [FL.black, FL.volt], 4.7, 121, ['strength']),
+  gear('knee-sleeves', 'ركبة سليف 7 مم', '7 mm Knee Sleeves', 'دفا وثبات للركبة في السكوات (زوج)', 'Warmth and support for squats (pair)', 700, ['S', 'M', 'L', 'XL'], [FL.black], 4.8, 67, ['strength']),
+  gear('bands', 'أستك مقاومة (3 قطع)', 'Resistance Bands (set of 3)', 'خفيف ووسط وتقيل، للبيت والسفر والوارم أب', 'Light, medium and heavy for home, travel and warm-ups', 550, null, undefined, 4.7, 189, ['health']),
+  gear('jump-rope', 'حبل نط سريع', 'Speed Jump Rope', 'بلي معدني وسلك قابل للتعديل', 'Ball-bearing handles, adjustable cable', 300, null, undefined, 4.6, 92, ['cut', 'energy']),
+  gear('gym-bag', 'شنطة جيم فورمتك', 'FORMETAK Gym Bag', 'مكان للجزمة لوحده وجيب مقفول للمكملات', 'Separate shoe pocket and a sealed supplement pocket', 1100, null, [FL.black, FL.olive], 4.9, 84, []),
+  gear('bottle', 'زجازة مية 1 لتر', '1 L Water Bottle', 'علامات للمية على مدار اليوم، مانعة تسريب', 'Daily water markers, leak-proof', 250, null, [FL.black, FL.volt], 4.8, 210, ['health']),
 ];
+
+/* helpers to declare apparel / gear compactly */
+function wear(rows: [string, string, string, string, string, number, Flavor[], Product['badge'] | undefined, number, number][]): Product[] {
+  return rows.map(([id, ar, en, sAr, sEn, price, colors, badge, rating, reviews]) => ({
+    id,
+    cat: 'apparel' as const,
+    goals: [],
+    name: lbl(ar, en),
+    short: lbl(sAr, sEn),
+    desc: lbl(`${sAr}. من مجموعة FORMETAK Wear، بطبعة فورمتك على الصدر.`, `${sEn}. Part of FORMETAK Wear, with the FORMETAK chest print.`),
+    img: `/images/products/${id}.jpg`,
+    sizes: (['S', 'M', 'L', 'XL', 'XXL'] as const).map((z) => ({ id: z.toLowerCase(), label: lbl(z, z), price: z === 'XXL' ? price + 50 : price })),
+    flavors: colors,
+    rating,
+    reviews,
+    badge,
+    benefits: [lbl('خامة بتتنفس', 'Breathable fabric'), lbl('مقاسات من S لـ XXL', 'Sizes S–XXL'), lbl('استبدال المقاس مجانًا', 'Free size exchange')],
+    use: lbl('اغسله على البارد ومقلوب، ومن غير مجفف عشان الطبعة تعيش.', 'Wash cold and inside out, and skip the dryer to keep the print.'),
+  }));
+}
+function gear(id: string, ar: string, en: string, sAr: string, sEn: string, price: number, sizes: string[] | null, colors: Flavor[] | undefined, rating: number, reviews: number, goals: Goal[]): Product {
+  return {
+    id,
+    cat: 'accessories',
+    goals,
+    name: lbl(ar, en),
+    short: lbl(sAr, sEn),
+    desc: lbl(`${sAr}. من مستلزمات فورمتك للجيم.`, `${sEn}. From the FORMETAK gym gear line.`),
+    img: `/images/products/${id}.jpg`,
+    sizes: sizes ? sizes.map((z) => ({ id: z.toLowerCase(), label: lbl(z, z), price })) : [{ id: 'one', label: lbl('مقاس واحد', 'One size'), price }],
+    flavors: colors,
+    rating,
+    reviews,
+    benefits: [lbl('خامة متينة', 'Built to last'), lbl('ضمان استبدال 14 يوم', '14-day exchange')],
+    use: lbl('استخدمه في التمرين واحفظه في مكان ناشف.', 'Use it in training and store it dry.'),
+  };
+}
 
 export const productById = (id: string) => PRODUCTS.find((p) => p.id === id);
 export const sizeOf = (p: Product, sizeId: string) => p.sizes.find((s) => s.id === sizeId) ?? p.sizes[0];
@@ -380,5 +441,7 @@ export const DEFAULT_STOCK: Record<string, number> = {
   'creatine-mono': 46, 'creatine-hcl': 14, 'whey-isolate': 22, 'whey-blend': 31, 'mass-gainer': 9, 'preworkout-volt': 18,
   bcaa: 25, 'l-carnitine': 4, omega3: 40, multivitamin: 0, shaker: 120, straps: 38, belt: 7, smartwatch: 16,
   'box-tank': 12, 'box-brother': 8, 'box-starter': 15, 'box-shred': 6,
+  'tee-pump': 64, 'tank-stringer': 40, 'tee-compression': 22, 'shorts-train': 51, joggers: 27, hoodie: 18, leggings: 9,
+  gloves: 33, wraps: 45, 'knee-sleeves': 6, bands: 28, 'jump-rope': 37, 'gym-bag': 11, bottle: 80,
 };
 export const MIN_STOCK = 10;

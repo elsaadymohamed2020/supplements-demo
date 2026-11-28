@@ -3,7 +3,7 @@
 import { useEffect, useState, type PointerEvent, type ReactNode } from 'react';
 import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
 import type { Product } from '@/data/catalog';
-import { accentOf, artOf } from '@/data/art';
+import { accentOf, stageAccentOf, artOf } from '@/data/art';
 import { useLang } from '@/context/LangContext';
 import { ProductArt, stageStyle } from '@/components/art/ProductArt';
 import { Mark } from '@/components/ui';
@@ -69,7 +69,7 @@ export function PdpStage({ p, flavor, onFlavor, top, className }: StageProps) {
   const { t, n } = useLang();
   const reduce = useReducedMotion();
   const art = artOf(p);
-  const accent = accentOf(p, flavor);
+  const accent = stageAccentOf(p, flavor);
   const fl = p.flavors?.find((f) => f.id === flavor);
 
   const mx = useMotionValue(0);

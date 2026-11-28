@@ -6,7 +6,7 @@ import { motion } from 'framer-motion';
 import { Plus, Zap } from 'lucide-react';
 import { BRAND } from '@/config/brand';
 import type { Product } from '@/data/catalog';
-import { accentOf } from '@/data/art';
+import { accentOf, stageAccentOf } from '@/data/art';
 import { useLang } from '@/context/LangContext';
 import { useStore } from '@/store/store';
 import { cn, EASE } from '@/lib/utils';
@@ -27,7 +27,7 @@ export function Badge({ kind, className }: { kind: NonNullable<Product['badge']>
 
 /** coloured studio stage + rendered packaging; used by cards, product page, cart */
 export function ProductStage({ p, flavor, className, artClass, children }: { p: Product; flavor?: string; className?: string; artClass?: string; children?: React.ReactNode }) {
-  const accent = accentOf(p, flavor);
+  const accent = stageAccentOf(p, flavor);
   return (
     <div className={cn('relative overflow-hidden', className)} style={{ ...stageStyle(accent), transition: 'background 600ms cubic-bezier(.16,1,.3,1)' }}>
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/25 to-transparent" />

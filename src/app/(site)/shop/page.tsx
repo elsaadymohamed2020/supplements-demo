@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react';
 import type { L } from '@/config/brand';
 import { CATS, GOALS, type CatId, type Goal } from '@/data/catalog';
-import { accentOf } from '@/data/art';
+import { accentOf, stageAccentOf } from '@/data/art';
 import { useLang } from '@/context/LangContext';
 import { useStore } from '@/store/store';
 import { cn, EASE } from '@/lib/utils';
@@ -152,7 +152,7 @@ function ShopInner() {
         {featured && (
           <motion.section key={featured.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.6, ease: EASE }} className="wrap pb-8 lg:pb-10">
             <Link href={`/product/${featured.id}`} className="group relative isolate grid grid-cols-1 overflow-hidden rounded-[2rem] sm:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
-              <StageBackdrop accent={accentOf(featured, featured.flavors?.[0]?.id)} className="-z-10" />
+              <StageBackdrop accent={stageAccentOf(featured, featured.flavors?.[0]?.id)} className="-z-10" />
               <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/25 to-transparent" />
               <div className="min-w-0 p-6 text-black sm:p-10 lg:p-14">
                 <p className="caps text-[0.7rem] opacity-60">{t('الأكثر طلبًا في القسم', 'Featured in this category')}</p>
