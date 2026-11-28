@@ -124,7 +124,7 @@ export function HeroStage() {
             </span>
             {n(BRAND.tagline)}
           </motion.p>
-          <h1 className="h-display text-[clamp(2.8rem,6.4vw,5.6rem)] text-ink">
+          <h1 className="h-display whitespace-nowrap text-[clamp(2.7rem,11vw,4.2rem)] text-ink lg:text-[clamp(3rem,4.3vw,4.6rem)]">
             {(lang === 'ar' ? ['قوّي نفسك.', 'وتعالى أثبتها.'] : ['Fuel the', 'next PR.']).map((line, k) => (
               <span key={line} className="block overflow-hidden pb-[0.06em]">
                 <motion.span className={cn('block', k === 1 && 'text-volt')} initial={{ y: '105%' }} animate={{ y: 0 }} transition={{ delay: 0.15 + k * 0.12, duration: 0.9, ease: EASE }}>

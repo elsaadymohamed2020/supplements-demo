@@ -110,8 +110,8 @@ export function PdpStage({ p, flavor, onFlavor, top, className }: StageProps) {
 
       {/* ghost word */}
       <motion.div aria-hidden className="pointer-events-none absolute inset-x-0 top-[16%] flex justify-center" style={reduce ? undefined : { x: wordX, y: wordY }}>
-        <svg viewBox="0 0 1000 260" className="w-[94%]" dir="ltr">
-          <text x="500" y={130 + fs * 0.36} textAnchor="middle" fontSize={fs} fill="#000" fillOpacity="0.1" style={{ fontFamily: 'var(--font-anton), Impact, sans-serif' }}>
+        <svg viewBox="0 0 1000 260" className="w-[94%]">
+          <text x="500" y={130 + fs * 0.36} textAnchor="middle" direction="ltr" fontSize={fs} fill="#000" fillOpacity="0.1" style={{ fontFamily: 'var(--font-anton), Impact, sans-serif' }}>
             {word}
           </text>
         </svg>
