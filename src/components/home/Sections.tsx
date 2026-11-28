@@ -167,7 +167,8 @@ export function BoxSpotlight() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p.img} alt="" className="h-full w-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-tr from-black/50 to-transparent" />
-              <span className="absolute end-4 top-4 flex h-24 w-24 animate-spin-slow items-center justify-center rounded-full bg-volt text-center text-on-volt">
+              <span className="absolute end-4 top-4 flex h-24 w-24 items-center justify-center rounded-full bg-volt text-center text-on-volt shadow-volt">
+                <span className="absolute inset-1.5 animate-spin-slow rounded-full border-2 border-dashed border-on-volt/30" />
                 <span className="num text-[1.3rem] leading-none" dir="ltr">
                   -{Math.round((1 - size.price / size.compare!) * 100)}%
                 </span>
