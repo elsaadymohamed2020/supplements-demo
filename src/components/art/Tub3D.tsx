@@ -207,7 +207,7 @@ function Rig() {
   useEffect(() => {
     // pull back a touch on narrow (portrait) canvases so the lid never clips
     const aspect = size.width / size.height;
-    camera.position.set(0, 0.35, aspect < 0.8 ? 7.4 : 6.4);
+    camera.position.set(0, 0.35, aspect < 0.8 ? 8.4 : aspect < 1.3 ? 7.6 : 6.6);
     camera.lookAt(0, 0.05, 0);
   }, [camera, size]);
   return null;

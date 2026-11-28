@@ -127,7 +127,7 @@ export function HeroStage() {
           <h1 className="h-display text-[clamp(2.8rem,6.4vw,5.6rem)] text-ink">
             {(lang === 'ar' ? ['قوّي نفسك.', 'وتعالى أثبتها.'] : ['Fuel the', 'next PR.']).map((line, k) => (
               <span key={line} className="block overflow-hidden pb-[0.06em]">
-                <motion.span className={cn('block', k === 1 && 'text-volt glow-volt')} initial={{ y: '105%' }} animate={{ y: 0 }} transition={{ delay: 0.15 + k * 0.12, duration: 0.9, ease: EASE }}>
+                <motion.span className={cn('block', k === 1 && 'text-volt')} initial={{ y: '105%' }} animate={{ y: 0 }} transition={{ delay: 0.15 + k * 0.12, duration: 0.9, ease: EASE }}>
                   {line}
                 </motion.span>
               </span>
