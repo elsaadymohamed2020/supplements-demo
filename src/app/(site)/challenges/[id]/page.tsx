@@ -319,7 +319,7 @@ function MyProgress({ c, p }: { c: Challenge; p: Participation }) {
               >
                 <p className="text-small font-bold">{t('ابعت محاولة جديدة', 'Submit an attempt')}</p>
                 <div className="grid grid-cols-[1fr_auto] gap-2">
-                  <input value={val} onChange={(e) => setVal(e.target.value.replace(/\D/g, '').slice(0, 3))} inputMode="numeric" placeholder={t(`العدد (${n(c.unit!)})`, `Count (${n(c.unit!)})`)} className="field num text-[1.2rem]" dir="ltr" />
+                  <input value={val} onChange={(e) => setVal(e.target.value.replace(/\D/g, '').slice(0, 3))} inputMode="numeric" placeholder={t(`العدد (${n(c.unit!)})`, `Count (${n(c.unit!)})`)} className="field num min-w-0 text-[1.2rem] placeholder:font-sans placeholder:text-small" dir="ltr" />
                   <button type="button" onClick={() => setVideo(true)} className={cn('btn px-4 text-small', video ? 'bg-ok/15 text-ok' : 'border border-line-strong text-muted hover:border-ink')}>
                     {video ? <Check size={15} /> : <Upload size={15} />} {video ? t('الفيديو جاهز', 'Video ready') : t('ارفع الفيديو', 'Upload video')}
                   </button>

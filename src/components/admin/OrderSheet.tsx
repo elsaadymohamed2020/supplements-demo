@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Ban, BadgeCheck, Check, ChevronLeft, ChevronRight, Copy, CreditCard, FileText, Gift, MapPin, MessageCircle, Phone, Printer, StickyNote, Truck } from 'lucide-react';
@@ -31,10 +31,22 @@ function itemMeta(it: Order['items'][number], n: (l: { ar: string; en: string })
 }
 
 export function OrderSheet({ id, onClose }: { id: string | null; onClose: () => void }) {
-  const { s, ready } = useStore();
+  const { s, ready, setOrderStatus } = useStore();
   const { t } = useLang();
+  const toast = useToast();
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [invoice, setInvoice] = useState(false);
   const o = ready && id ? s.orders.find((x) => x.id === id) : undefined;
+  // keep the last order around so the modals can finish their exit animation
+  const last = useRef<Order | undefined>(undefined);
+  if (o) last.current = o;
+  const mo = o ?? last.current;
+  useEffect(() => {
+    setCancelOpen(false);
+    setInvoice(false);
+  }, [id]);
   return (
+    <>
     <Sheet
       open={!!o}
       onClose={onClose}
@@ -48,18 +60,43 @@ export function OrderSheet({ id, onClose }: { id: string | null; onClose: () => 
           ''
         )
       }
-      footer={o ? <Actions o={o} /> : undefined}
+      footer={o ? <Actions o={o} onCancel={() => setCancelOpen(true)} onInvoice={() => setInvoice(true)} /> : undefined}
     >
       {o && <Body o={o} />}
     </Sheet>
+    {mo && (
+      <>
+        <Confirm
+          open={cancelOpen && !!o}
+          onClose={() => setCancelOpen(false)}
+          danger
+          title={t(`إلغاء الطلب ${mo.id}؟`, `Cancel order ${mo.id}?`)}
+          body={t('المخزون هيرجع، والنقاط هتتشال من العميل، ولو كان مدفوع هيتسجل كمسترد.', 'Stock goes back, the customer loses the points, and paid orders are marked refunded.')}
+          confirmLabel={t('أيوه، الغي الطلب', 'Yes, cancel it')}
+          onConfirm={() => {
+            setOrderStatus(mo.id, 'cancelled');
+            toast(t('الطلب اتلغى', 'Order cancelled'));
+          }}
+        />
+        <InvoiceModal o={mo} open={invoice && !!o} onClose={() => setInvoice(false)} />
+      </>
+    )}
+    </>
   );
 }
 
 function Body({ o }: { o: Order }) {
   const { t, n, money, date, lang } = useLang();
-  const { memberById, newOrderIds } = useStore();
+  const { memberById, newOrderIds, markOrderSeen } = useStore();
   const toast = useToast();
   const m = memberById(o.mid);
+  const isNew = newOrderIds.includes(o.id);
+  // opening an order clears its own NEW glow (after a beat, so the tag is still seen)
+  useEffect(() => {
+    if (!isNew) return;
+    const id = setTimeout(() => markOrderSeen(o.id), 1500);
+    return () => clearTimeout(id);
+  }, [isNew, o.id, markOrderSeen]);
   const idx = ORDER_FLOW.indexOf(o.status);
   const cancelled = o.status === 'cancelled';
   const dt = (iso: string) => date(iso, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
@@ -129,7 +166,7 @@ function Body({ o }: { o: Order }) {
                 <div className="shrink-0 text-end">
                   <div className="num text-small text-ink">{money(it.price * it.qty)}</div>
                   <div className="text-caption text-subtle">
-                    <Ltr>{it.qty} ×</Ltr> {money(it.price)}
+                    {money(it.price)} × <Ltr>{it.qty}</Ltr>
                   </div>
                 </div>
               </li>
@@ -255,12 +292,10 @@ function Body({ o }: { o: Order }) {
   );
 }
 
-function Actions({ o }: { o: Order }) {
+function Actions({ o, onCancel, onInvoice }: { o: Order; onCancel: () => void; onInvoice: () => void }) {
   const { t, n, dir } = useLang();
   const { setOrderStatus, setPayStatus } = useStore();
   const toast = useToast();
-  const [cancelOpen, setCancelOpen] = useState(false);
-  const [invoice, setInvoice] = useState(false);
   const next = nextStatus(o.status);
   const Arrow = dir === 'rtl' ? ChevronLeft : ChevronRight;
 
@@ -309,28 +344,15 @@ function Actions({ o }: { o: Order }) {
         <a href={waLink(o.phone, waMessage(o))} target="_blank" rel="noopener noreferrer" className="btn h-10 flex-1 bg-wa/15 py-0 text-[0.82rem] text-wa hover:bg-wa/25">
           <MessageCircle size={15} /> {t('واتساب', 'WhatsApp')}
         </a>
-        <button type="button" onClick={() => setInvoice(true)} className="btn-ghost h-10 flex-1 py-0 text-[0.82rem]">
+        <button type="button" onClick={onInvoice} className="btn-ghost h-10 flex-1 py-0 text-[0.82rem]">
           <FileText size={15} /> {t('الفاتورة', 'Invoice')}
         </button>
         {o.status !== 'cancelled' && o.status !== 'delivered' && (
-          <button type="button" onClick={() => setCancelOpen(true)} className="btn h-10 flex-1 border border-red/30 py-0 text-[0.82rem] text-red hover:bg-red/10">
+          <button type="button" onClick={onCancel} className="btn h-10 flex-1 border border-red/30 py-0 text-[0.82rem] text-red hover:bg-red/10">
             <Ban size={15} /> {t('إلغاء', 'Cancel')}
           </button>
         )}
       </div>
-      <Confirm
-        open={cancelOpen}
-        onClose={() => setCancelOpen(false)}
-        danger
-        title={t(`إلغاء الطلب ${o.id}؟`, `Cancel order ${o.id}?`)}
-        body={t('المخزون هيرجع، والنقاط هتتشال من العميل، ولو كان مدفوع هيتسجل كمسترد.', 'Stock goes back, the customer loses the points, and paid orders are marked refunded.')}
-        confirmLabel={t('أيوه، الغي الطلب', 'Yes, cancel it')}
-        onConfirm={() => {
-          setOrderStatus(o.id, 'cancelled');
-          toast(t('الطلب اتلغى', 'Order cancelled'));
-        }}
-      />
-      <InvoiceModal o={o} open={invoice} onClose={() => setInvoice(false)} />
     </div>
   );
 }
@@ -377,6 +399,7 @@ table{width:100%;border-collapse:collapse}th{font-size:12px;color:#666;text-alig
 td{padding:10px 6px;border-bottom:1px solid #eee;vertical-align:top}.c{text-align:center}.r{text-align:end;white-space:nowrap}
 .tot{width:280px;margin-inline-start:auto;margin-top:14px}.tot td{border:0;padding:4px 6px}.big td{font-size:17px;font-weight:800;border-top:2px solid #111;padding-top:8px}
 .ltr{direction:ltr;unicode-bidi:isolate}.foot{margin-top:28px;padding-top:12px;border-top:1px dashed #bbb;font-size:12px;color:#777;text-align:center}
+@media (max-width:520px){body{padding:18px}.grid{flex-direction:column;gap:12px}.tot{width:100%}}
 @media print{body{padding:0}}
 </style></head><body>
 <div class="top"><div><div class="brand"><span>${e(n(BRAND.name))}</span></div><div class="mute">${e(n(BRAND.tagline))}</div><div class="mute">${e(n(BRAND.city))}</div></div>

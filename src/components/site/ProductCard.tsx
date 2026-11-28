@@ -16,9 +16,9 @@ export function Badge({ kind, className }: { kind: NonNullable<Product['badge']>
     best: { txt: t('الأكثر مبيعًا', 'Best seller'), cls: 'bg-volt text-on-volt' },
     new: { txt: t('جديد', 'New'), cls: 'bg-ink text-canvas' },
     sale: { txt: t('خصم', 'Sale'), cls: 'bg-red text-white' },
-    box: { txt: t('بوكس فورمتك', 'Formetak box'), cls: 'bg-gradient-to-l from-volt to-[#9fe11f] text-on-volt' },
+    box: { txt: t('بوكس', 'Box'), cls: 'bg-gradient-to-l from-volt to-[#9fe11f] text-on-volt' },
   } as const;
-  return <span className={cn('rounded-full px-2.5 py-1 text-[0.7rem] font-extrabold', map[kind].cls, className)}>{map[kind].txt}</span>;
+  return <span className={cn('whitespace-nowrap rounded-full px-2.5 py-1 text-[0.7rem] font-extrabold', map[kind].cls, className)}>{map[kind].txt}</span>;
 }
 
 export function ProductImg({ p, className }: { p: Product; className?: string }) {

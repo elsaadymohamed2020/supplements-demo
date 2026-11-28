@@ -80,7 +80,7 @@ export default function AnalyticsPage() {
   const hasPrev = N <= 14;
   const repeatRate = d.buyers ? Math.round((d.repeat / d.buyers) * 100) : 0;
   const every = N <= 7 ? 1 : N <= 14 ? 2 : 5;
-  const vs = t(`عن الـ${N} يوم اللي قبلهم`, `vs prev. ${N}d`);
+  const vs = t('عن اللي قبلها', 'vs prev.');
 
   return (
     <>

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
 import {
   Bell,
   ChartColumn,
@@ -149,7 +149,7 @@ function Sidebar({ pathname, onReset }: { pathname: string; onReset: () => void 
       </nav>
       <div className="space-y-3 border-t border-line p-4">
         <DemoCard onReset={onReset} />
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <SideSwitch active="dash" />
           <LangButton />
         </div>
@@ -442,7 +442,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
               </div>
               <div className="mt-5 space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <SideSwitch active="dash" />
+                  {/* SideSwitch is also mounted in the (hidden) sidebar: namespace its layoutId */}
+                  <LayoutGroup id="more">
+                    <SideSwitch active="dash" />
+                  </LayoutGroup>
                   <LangButton />
                 </div>
                 <DemoCard

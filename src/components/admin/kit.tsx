@@ -141,13 +141,17 @@ export function Kpi({
       <div className="num mt-3 truncate text-[clamp(1.45rem,2.3vw,2.05rem)] leading-none text-ink">
         <CountUp value={value} format={format} />
       </div>
-      <div className="mt-3 flex min-h-[32px] items-end justify-between gap-2">
-        <div className="min-w-0">
-          {delta != null ? <Delta value={delta} label={deltaLabel} /> : null}
+      {(delta != null || hint) && (
+        <div className="mt-3 min-w-0">
+          {delta != null ? (
+            <div className="max-w-full overflow-hidden">
+              <Delta value={delta} label={deltaLabel} />
+            </div>
+          ) : null}
           {hint && <div className="mt-1 truncate text-caption text-subtle">{hint}</div>}
         </div>
-        {series && series.length > 1 && <Sparkline values={series} className="h-8 w-20 shrink-0" />}
-      </div>
+      )}
+      {series && series.length > 1 && <Sparkline values={series} className="mt-3 h-9 w-full" />}
     </motion.div>
   );
 }

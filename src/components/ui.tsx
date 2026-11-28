@@ -94,18 +94,22 @@ export function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boo
 }
 
 /* ---------- overlays ---------- */
+/* count open overlays so closing a modal stacked on a sheet doesn't unlock page scroll */
+let openOverlays = 0;
 function useOverlay(open: boolean, onClose: () => void) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
     const prev = document.activeElement as HTMLElement | null;
     const root = document.documentElement;
+    openOverlays += 1;
     root.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
     setTimeout(() => ref.current?.querySelector<HTMLElement>('[data-autofocus], button')?.focus(), 60);
     return () => {
-      root.style.overflow = '';
+      openOverlays = Math.max(0, openOverlays - 1);
+      if (openOverlays === 0) root.style.overflow = '';
       window.removeEventListener('keydown', onKey);
       prev?.focus?.();
     };

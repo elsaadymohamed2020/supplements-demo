@@ -25,7 +25,12 @@ export function Logo({ className }: { className?: string }) {
   return (
     <Link href="/" className={cn('group flex items-center gap-2.5', className)} aria-label={n(BRAND.name)}>
       <span className="relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-volt text-on-volt">
-        <Mark className="h-5 w-5 transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110" />
+        {BRAND.logo ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={BRAND.logo} alt="" className="h-full w-full object-cover" />
+        ) : (
+          <Mark className="h-5 w-5 transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110" />
+        )}
       </span>
       <span className="h-display text-[1.45rem] text-ink">{n(BRAND.name)}</span>
     </Link>
@@ -87,7 +92,7 @@ export function Header() {
   return (
     <>
       <AnnouncementBar />
-      <header className={cn('sticky top-0 z-40 transition-[background-color,border-color,backdrop-filter] duration-300', scrolled ? 'border-b border-line bg-canvas/80 backdrop-blur-xl' : 'border-b border-transparent bg-canvas/0')}>
+      <header className={cn('sticky top-0 z-40 transition-[background-color,border-color,backdrop-filter] duration-300', scrolled ? 'border-b border-line bg-canvas/[0.94] backdrop-blur-xl' : 'border-b border-transparent bg-canvas/0')}>
         <div className="wrap flex h-16 items-center justify-between gap-3 lg:h-[72px]">
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => setOpen(true)} className="flex h-10 w-10 items-center justify-center rounded-full border border-line-strong text-ink lg:hidden" aria-label={t('القائمة', 'Menu')}>

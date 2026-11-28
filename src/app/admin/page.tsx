@@ -117,7 +117,7 @@ export default function OverviewPage() {
         <Kpi
           i={3}
           Icon={Receipt}
-          label={t('متوسط قيمة الطلب', 'Avg. order value')}
+          label={t('متوسط الطلب', 'Avg. order')}
           value={Math.round(d.aov)}
           format={money}
           delta={pctChange(d.aov, d.aovPrev)}
@@ -127,10 +127,11 @@ export default function OverviewPage() {
         <Kpi
           i={4}
           Icon={UserPlus}
-          label={t('أعضاء جدد (٧ أيام)', 'New members (7d)')}
+          label={t('أعضاء جدد', 'New members')}
           value={d.new7}
           format={num}
           delta={pctChange(d.new7, d.newPrev)}
+          deltaLabel={t('٧ أيام', '7d')}
           hint={t(`${num(s.members.length)} عضو إجمالي`, `${num(s.members.length)} members total`)}
           series={d.joins}
         />
@@ -185,7 +186,7 @@ export default function OverviewPage() {
                             <b className="truncate text-small text-ink">{o.name}</b>
                             {newOrderIds.includes(o.id) && <NewTag />}
                           </span>
-                          <span className="flex items-center gap-1.5 text-caption text-subtle">
+                          <span className="block truncate text-caption text-subtle">
                             <Ltr>{o.id}</Ltr> · <span className="num text-muted">{money(o.total)}</span> · {ago(o.createdAt, t)}
                           </span>
                           <span className="mt-1 flex items-center gap-1.5">

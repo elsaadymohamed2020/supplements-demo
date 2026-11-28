@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { BRAND } from '@/config/brand';
 import { PRODUCTS, productById, sizeOf, type Product } from '@/data/catalog';
 import { REWARDS, tierOf } from '@/data/content';
-import { todayISO, uid } from '@/lib/utils';
+import { nowStamp, todayISO, uid } from '@/lib/utils';
 import { seedState, STATE_VERSION } from './seed';
 import type { CartLine, Challenge, Coupon, Member, Order, OrderStatus, Participation, PayMethod, PayStatus, Post, PostKind, State, Submission } from './types';
 
@@ -81,6 +81,7 @@ type Store = {
   setOrderStatus: (id: string, status: OrderStatus) => void;
   setPayStatus: (id: string, status: PayStatus) => void;
   markOrdersSeen: () => void;
+  markOrderSeen: (id: string) => void;
   newOrderIds: string[];
   /* challenges */
   partsFor: (cid: string) => Participation[];
@@ -314,7 +315,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         mut((d) => {
           const o = d.orders.find((x) => x.id === id);
           if (!o || o.status === status) return;
-          const at = new Date().toISOString().slice(0, 19);
+          const at = nowStamp();
           o.status = status;
           o.timeline.push({ s: status, at });
           if (status === 'delivered' && o.pay.status === 'cod') {
@@ -333,13 +334,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           const o = d.orders.find((x) => x.id === id);
           if (!o) return;
           o.pay.status = status;
-          if (status === 'paid') o.pay.paidAt = new Date().toISOString().slice(0, 19);
+          if (status === 'paid') o.pay.paidAt = nowStamp();
           if (status === 'paid' && o.status === 'pending') {
             o.status = 'confirmed';
-            o.timeline.push({ s: 'confirmed', at: new Date().toISOString().slice(0, 19) });
+            o.timeline.push({ s: 'confirmed', at: nowStamp() });
           }
         }),
       markOrdersSeen: () => mut((d) => void (d.seenOrders = d.orders.map((o) => o.id))),
+      markOrderSeen: (id) =>
+        mut((d) => {
+          if (!d.seenOrders.includes(id)) d.seenOrders.push(id);
+        }),
       newOrderIds: (s.orders ?? []).filter((o) => !s.seenOrders?.includes(o.id)).map((o) => o.id),
 
       partsFor: (cid) => (s.parts ?? []).filter((p) => p.cid === cid),
@@ -367,7 +372,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       submitScore: (cid, value, note) =>
         mut((d) => {
           if (!d.meId) return;
-          d.subs.unshift({ id: uid('s'), cid, mid: d.meId, value, note, at: new Date().toISOString().slice(0, 19), status: 'pending', media: 'video' });
+          d.subs.unshift({ id: uid('s'), cid, mid: d.meId, value, note, at: nowStamp(), status: 'pending', media: 'video' });
         }),
       reviewSub: (id, approve) =>
         mut((d) => {
@@ -417,7 +422,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       addPost: (text, kind, cid) =>
         mut((d) => {
           if (!d.meId) return;
-          d.posts.unshift({ id: uid('post-'), mid: d.meId, kind, text: { ar: text, en: text }, at: new Date().toISOString().slice(0, 19), likes: 0, cid });
+          d.posts.unshift({ id: uid('post-'), mid: d.meId, kind, text: { ar: text, en: text }, at: nowStamp(), likes: 0, cid });
           pts(d, d.meId, 5);
         }),
       toggleLike: (id) =>

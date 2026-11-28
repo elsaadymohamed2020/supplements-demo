@@ -32,6 +32,11 @@ export const addDays = (s: string, n: number) => {
   return toISO(d);
 };
 export const todayISO = () => toISO(new Date());
+/** local date-time stamp (no timezone suffix), consistent with seeded data */
+export const nowStamp = () => {
+  const d = new Date();
+  return `${toISO(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+};
 export const daysBetween = (a: string, b: string) => Math.round((fromISO(b).getTime() - fromISO(a).getTime()) / 86400000);
 
 export const tr = (l: L, lang: 'ar' | 'en') => l[lang];

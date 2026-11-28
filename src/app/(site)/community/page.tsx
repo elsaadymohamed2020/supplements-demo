@@ -68,8 +68,8 @@ function Inner() {
 
       <AnimatePresence mode="wait">
         {tab === 'feed' ? (
-          <motion.div key="feed" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-8 grid gap-6 lg:grid-cols-[1fr_340px]">
-            <div className="space-y-4">
+          <motion.div key="feed" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+            <div className="min-w-0 space-y-4">
               {/* composer */}
               <div className="card p-4 sm:p-5">
                 <div className="flex gap-3">
@@ -77,7 +77,7 @@ function Inner() {
                   <textarea value={text} onChange={(e) => setText(e.target.value)} onFocus={() => !me && setSignin(true)} rows={2} placeholder={t('شارك تقدمك أو رأيك في منتج…', 'Share your progress or a product review…')} className="field min-h-[72px] resize-none" />
                 </div>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                  <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
+                  <div className="no-scrollbar flex min-w-0 max-w-full gap-1.5 overflow-x-auto">
                     {(['progress', 'checkin', 'review', 'win'] as PostKind[]).map((k) => (
                       <button key={k} type="button" onClick={() => setKind(k)} className={cn('chip py-1 text-caption', kind === k && 'chip-on')}>
                         {lang === 'ar' ? KIND_LABEL[k].ar : KIND_LABEL[k].en}

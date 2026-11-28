@@ -7,6 +7,8 @@ export type L = { ar: string; en: string };
 export const BRAND = {
   name: { ar: 'فورمتك', en: 'FORMETAK' } as L,
   mark: 'F',
+  /* Optional: path to the store's real logo (e.g. '/brand/logo.png' in /public). Empty = the built-in "F" bolt mark. */
+  logo: '',
   tagline: { ar: 'متجر إلكتروني مكملات غذائية واكسسوارات رياضية', en: 'Supplements & sports gear, delivered' } as L,
   slogan: { ar: 'مع فورمتك كله كسبان', en: 'With Formetak, everybody wins' } as L,
   challengeCall: { ar: 'تعالى وأثبت نفسك', en: 'Come prove yourself' } as L,
