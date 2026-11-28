@@ -18,6 +18,7 @@ export const BRAND = {
   stats: { followers: '5.5K', likes: '72K+', boxes: '1,200+' },
   currency: { ar: 'ج.م', en: 'EGP' } as L,
   freeShippingOver: 1500,
+  giftOver: 3000, // free shaker gift above this subtotal
   shippingFee: 60,
   pointsPerEGP: 0.1, // 1 point per 10 EGP
   creditName: 'Elsa',
