@@ -1,0 +1,169 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------- tokens: black + volt (from the brand's logo) + silver ---------- */
+:root {
+  --canvas: 9 9 10;
+  --inset: 14 14 16;
+  --surface: 20 20 23;
+  --raised: 31 31 35;
+  --ink: 244 244 239;
+  --muted: 170 170 176;
+  --subtle: 112 112 120;
+  --line: 38 38 43;
+  --line-strong: 62 62 68;
+  --volt: 214 236 31;
+  --volt-deep: 163 184 0;
+  --on-volt: 10 10 10;
+  --silver: 196 200 208;
+  --red: 255 82 82;
+  --ok: 52 211 153;
+  --warn: 251 191 36;
+  --info: 96 165 250;
+  --wa: 37 211 102;
+  --display: var(--font-changa);
+  color-scheme: dark;
+}
+:root[lang='en'] {
+  --display: var(--font-anton);
+}
+
+html {
+  background: rgb(var(--canvas));
+  color: rgb(var(--ink));
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  @apply font-sans text-body antialiased;
+  overflow-x: clip;
+}
+::selection {
+  background: rgb(var(--volt));
+  color: rgb(var(--on-volt));
+}
+:focus-visible {
+  outline: 2px solid rgb(var(--volt));
+  outline-offset: 2px;
+}
+[id] {
+  scroll-margin-top: 96px;
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-site px-4 sm:px-6 lg:px-10;
+  }
+
+  /* Letter-spacing breaks Arabic letter joining: tracking is applied in English only. */
+  .caps {
+    font-weight: 700;
+  }
+  :root[lang='en'] .caps {
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+  }
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-[0.78rem] font-bold text-volt;
+  }
+  :root[lang='en'] .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    font-size: 0.7rem;
+  }
+  .h-display {
+    @apply font-display leading-[1.05];
+    font-weight: 800;
+  }
+  :root[lang='en'] .h-display {
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    line-height: 0.95;
+  }
+
+  .btn {
+    @apply relative inline-flex select-none items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-full px-5 py-3 text-[0.9rem] font-bold transition-[transform,background-color,color,box-shadow,border-color] duration-300 ease-out active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40;
+  }
+  .btn-volt {
+    @apply btn bg-volt text-on-volt hover:shadow-volt;
+  }
+  .btn-ghost {
+    @apply btn border border-line-strong text-ink hover:border-ink;
+  }
+  .btn-dark {
+    @apply btn bg-raised text-ink hover:bg-line-strong;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-line-strong px-3 py-1.5 text-small text-muted transition-colors hover:border-ink hover:text-ink;
+  }
+  .chip-on {
+    @apply border-volt bg-volt text-on-volt hover:border-volt hover:text-on-volt;
+  }
+  .card {
+    @apply rounded-3xl border border-line bg-surface;
+  }
+  .field {
+    @apply w-full rounded-2xl border border-line-strong bg-inset px-4 py-3 text-body text-ink outline-none transition-colors placeholder:text-subtle focus:border-volt;
+  }
+  .label {
+    @apply mb-1.5 block text-small font-semibold text-muted;
+  }
+
+  .num {
+    font-family: var(--font-anton), var(--font-body), sans-serif;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* volt slash stripes, used as a texture behind hero / promo blocks */
+  .slashes {
+    background-image: repeating-linear-gradient(-55deg, rgb(var(--volt) / 0.07) 0 2px, transparent 2px 14px);
+  }
+  .grid-bg {
+    background-image: linear-gradient(rgb(var(--line) / 0.55) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--line) / 0.55) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+  .text-outline {
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgb(var(--ink) / 0.35);
+  }
+  .glow-volt {
+    text-shadow: 0 0 28px rgb(var(--volt) / 0.45);
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .slim-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .slim-scroll::-webkit-scrollbar-thumb {
+    background: rgb(var(--line-strong));
+    border-radius: 99px;
+  }
+  .grain::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 200;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
