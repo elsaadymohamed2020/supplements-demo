@@ -245,12 +245,23 @@ export function ProductView({ id }: { id: string }) {
                   })}
                 </div>
                 {wear && (
-                  <p className="mt-3 text-caption leading-relaxed text-muted">
-                    {t('على حسب وزنك: S لحد ٦٥ كجم · M ‏٦٥–٧٥ · L ‏٧٥–٨٥ · XL ‏٨٥–٩٥ · XXL فوق ٩٥.', 'By weight: S up to 65 kg · M 65–75 · L 75–85 · XL 85–95 · XXL 95+.')}{' '}
-                    <button type="button" onClick={() => askCoach(t('مقاسي إيه في ' + n(p.name) + '؟', 'What size should I get in the ' + n(p.name) + '?'))} className="font-bold text-volt underline-offset-4 hover:underline">
+                  <div className="mt-3 flex flex-wrap items-center gap-1.5 text-caption text-muted">
+                    <span>{t('على حسب وزنك (كجم):', 'By weight (kg):')}</span>
+                    {[
+                      ['S', '≤65'],
+                      ['M', '65–75'],
+                      ['L', '75–85'],
+                      ['XL', '85–95'],
+                      ['XXL', '95+'],
+                    ].map(([z, w]) => (
+                      <span key={z} dir="ltr" className="rounded-full bg-inset px-2 py-0.5">
+                        <b className="text-ink">{z}</b> {w}
+                      </span>
+                    ))}
+                    <button type="button" onClick={() => askCoach(t('مقاسي إيه في ' + n(p.name) + '؟', 'What size should I get in the ' + n(p.name) + '?'))} className="ms-1 font-bold text-volt underline-offset-4 hover:underline">
                       {t('اسأل الكوتش عن مقاسك', 'Ask the coach your size')}
                     </button>
-                  </p>
+                  </div>
                 )}
               </div>
             )}
