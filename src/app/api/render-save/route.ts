@@ -1,4 +1,4 @@
-/* TEMPORARY dev-only endpoint used by /render-studio to save baked product renders. Delete after use. */
+/* Dev-only endpoint used by /render-studio to save baked product renders into /public/renders. 404 in production. */
 import { NextResponse } from 'next/server';
 import { promises as fs } from 'fs';
 import path from 'path';

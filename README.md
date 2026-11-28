@@ -36,7 +36,9 @@ Both sides share one store (`src/store/store.tsx`), which syncs across tabs. An 
 - `src/data/catalog.ts`: products, sizes, flavours, prices, default stock.
 - `src/store/seed.ts`: seeded orders, members, challenges, posts and coupons.
 - `src/app/globals.css`: colour tokens (`--volt` is the brand accent).
-- `public/images/`: photos (see `public/images/CREDITS.md`, Unsplash License).
+- `public/images/`: lifestyle photos (see `public/images/CREDITS.md`, Unsplash License).
+- **Product images** are studio renders of procedural 3D models (`src/components/art/three/models.tsx`), baked to `public/renders/*.webp`, one per product and flavour. After changing products, colours or the brand name, run `npm run dev`, open `/render-studio` and press **Render all** (dev only). The homepage hero renders the same model live in WebGL (drag to spin).
+- Real product photos can replace the renders at any time. See `AI_IMAGE_PROMPTS.md` for prompts that match the site's look.
 
 ## Stack
 

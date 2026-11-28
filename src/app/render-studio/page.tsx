@@ -1,7 +1,9 @@
 'use client';
 
-/* TEMPORARY dev tool: bakes a studio render of every product × flavour into /public/renders/*.webp.
-   Open /render-studio, press "Render all", wait for the list to finish. Delete this page + /api/render-save after. */
+/* DEV-ONLY tool: bakes a studio render of every product × flavour into /public/renders/*.webp.
+   Run 
+pm run dev, open /render-studio, press "Render all". Re-run after changing products or brand colours.
+   In production builds this page renders nothing and /api/render-save answers 404. */
 
 import { useEffect, useRef, useState } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
@@ -32,7 +34,12 @@ function Grabber({ onGl }: { onGl: (gl: THREE.WebGLRenderer, scene: THREE.Scene,
   return null;
 }
 
-export default function RenderStudio() {
+export default function RenderStudioPage() {
+  if (process.env.NODE_ENV === 'production') return <p className="p-10 text-ink">Dev tool only.</p>;
+  return <RenderStudio />;
+}
+
+function RenderStudio() {
   const [fontOk, setFontOk] = useState(false);
   const [spec, setSpec] = useState<ModelSpec>(() => specOf(PRODUCTS[0]));
   const [log, setLog] = useState<string[]>([]);
