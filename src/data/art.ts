@@ -27,6 +27,7 @@ export const ART: Record<string, Art> = {
   'box-brother': { kind: 'box', word: 'BROTHER', sub: 'BOX', spec: '2× CREATINE · 2× X10', color: '#8ea2ff' },
   'box-starter': { kind: 'box', word: 'STARTER', sub: 'BOX', spec: 'CREATINE · BCAA · SHAKER', color: '#3ddc97' },
   'box-shred': { kind: 'box', word: 'SHRED', sub: 'BOX', spec: 'PRE · CARNITINE · MULTI', color: '#ff6a3d' },
+  'box-custom': { kind: 'box', word: 'YOURS', sub: 'BOX', spec: 'BUILD YOUR OWN', color: '#d6ec1f' },
   // FORMETAK Wear (colour comes from the selected colour option)
   'tee-pump': { kind: 'tee', word: 'FORMETAK', sub: 'PUMP', spec: '', color: '#111111' },
   'tank-stringer': { kind: 'tank', word: 'FORMETAK', sub: 'STRINGER', spec: '', color: '#111111' },

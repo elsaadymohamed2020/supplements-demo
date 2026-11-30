@@ -5,6 +5,7 @@ import { BRAND } from '@/config/brand';
 import { PRODUCTS, productById, sizeOf, type Product } from '@/data/catalog';
 import { REWARDS, tierOf } from '@/data/content';
 import { nowStamp, todayISO, uid } from '@/lib/utils';
+import { boxQuote, CUSTOM_BOX_ID, type CustomBox } from '@/lib/box';
 import { seedState, STATE_VERSION } from './seed';
 import type { CartLine, Challenge, Coupon, Member, Order, OrderStatus, Participation, PayMethod, PayStatus, Post, PostKind, State, Submission } from './types';
 
@@ -17,6 +18,8 @@ const CART_KEY = 'formetak_cart_v1';
 export const lineKey = (pid: string, size: string, flavor?: string) => `${pid}|${size}|${flavor ?? ''}`;
 export const challengeStatus = (c: Challenge, today = todayISO()) => (today < c.start ? 'upcoming' : today > c.end ? 'ended' : 'live');
 export const drawEntries = (total: number) => (total >= 2000 ? 2 : 1);
+/** stock moves per product: a custom box moves the stock of each pick */
+const stockMoves = (items: { pid: string; qty: number; box?: CustomBox }[]) => items.flatMap((it) => (it.box ? it.box.picks.map((p) => ({ pid: p.pid, qty: it.qty })) : [{ pid: it.pid, qty: it.qty }]));
 
 export type Totals = { subtotal: number; discount: number; shipping: number; total: number; freeShip: boolean; coupon?: Coupon; couponError?: string };
 export function computeTotals(subtotal: number, hasBox: boolean, coupon?: Coupon, tierFreeShip = false): Totals {
@@ -69,6 +72,10 @@ type Store = {
   cartOpen: boolean;
   setCartOpen: (v: boolean) => void;
   addToCart: (pid: string, size: string, flavor?: string, qty?: number, open?: boolean) => void;
+  /** adds a build-your-own box as one cart line */
+  addBoxToCart: (box: CustomBox, open?: boolean) => void;
+  /** unit price of a cart line (custom boxes are priced from their picks) */
+  linePrice: (l: { pid: string; size: string; box?: CustomBox }) => number;
   setQty: (key: string, qty: number) => void;
   clearCart: () => void;
   cartCount: number;
@@ -178,7 +185,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const memberById = (id: string) => s.members?.find((m) => m.id === id);
     const me = s.meId ? memberById(s.meId) ?? null : null;
 
-    const cartSubtotal = cart.reduce((sum, l) => sum + priceOf(l.pid, l.size) * l.qty, 0);
+    const linePrice = (l: { pid: string; size: string; box?: CustomBox }) => (l.box ? boxQuote(l.box.picks, priceOf).price : priceOf(l.pid, l.size));
+    const cartSubtotal = cart.reduce((sum, l) => sum + linePrice(l) * l.qty, 0);
     const cartCount = cart.reduce((n, l) => n + l.qty, 0);
     const cartHasBox = cart.some((l) => l.pid.startsWith('box-'));
 
@@ -238,6 +246,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         });
         if (open) setCartOpen(true);
       },
+      addBoxToCart: (box, open = true) => {
+        saveCart((c) => [...c, { key: `${CUSTOM_BOX_ID}|${uid('b')}`, pid: CUSTOM_BOX_ID, size: 'custom', qty: 1, box }]);
+        if (open) setCartOpen(true);
+      },
+      linePrice,
       setQty: (key, qty) => saveCart((c) => (qty <= 0 ? c.filter((l) => l.key !== key) : c.map((l) => (l.key === key ? { ...l, qty: Math.min(10, qty) } : l)))),
       clearCart: () => saveCart(() => []),
       cartCount,
@@ -250,7 +263,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const id = `FT-${cur.nextOrderNo}`;
         const now = new Date();
         const at = `${todayISO()}T${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
-        const items = cart.map((l) => ({ pid: l.pid, size: l.size, flavor: l.flavor, qty: l.qty, price: priceOf(l.pid, l.size) }));
+        const items = cart.map((l) => ({ pid: l.pid, size: l.size, flavor: l.flavor, qty: l.qty, price: linePrice(l), ...(l.box ? { box: l.box } : {}) }));
         const coupon = input.couponCode ? cur.coupons.find((c) => c.code.toUpperCase() === input.couponCode!.toUpperCase()) : undefined;
         const meNow = cur.meId ? cur.members.find((m) => m.id === cur.meId) : undefined;
         const tierShip = meNow ? tierOf(meNow.lifetime).id !== 'bronze' : false;
@@ -291,7 +304,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           };
           d.orders.unshift(order);
           d.nextOrderNo += 1;
-          items.forEach((it) => (d.stock[it.pid] = Math.max(0, (d.stock[it.pid] ?? 0) - it.qty)));
+          stockMoves(items).forEach((it) => (d.stock[it.pid] = Math.max(0, (d.stock[it.pid] ?? 0) - it.qty)));
           if (tot.coupon) {
             const c = d.coupons.find((x) => x.code === tot.coupon!.code);
             if (c && c.source !== 'promo') c.used = true;
@@ -325,7 +338,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           if (status === 'cancelled') {
             if (o.pay.status === 'paid' || o.pay.status === 'awaiting') o.pay.status = 'refunded';
             pts(d, o.mid, -o.points);
-            o.items.forEach((it) => (d.stock[it.pid] = (d.stock[it.pid] ?? 0) + it.qty));
+            stockMoves(o.items).forEach((it) => (d.stock[it.pid] = (d.stock[it.pid] ?? 0) + it.qty));
           }
           if (!d.seenOrders.includes(id)) d.seenOrders.push(id);
         }),

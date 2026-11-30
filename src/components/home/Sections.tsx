@@ -170,6 +170,9 @@ export function BoxSpotlight() {
               <button type="button" onClick={() => addToCart(p.id, size.id, p.flavors?.[0]?.id)} className="btn-volt px-7 py-3.5 text-[1rem]">
                 {t('ضيف البوكس للسلة', 'Add the box')}
               </button>
+              <Link href="/box-builder" className="btn-ghost px-6 py-3.5 text-[1rem]">
+                <Sparkles size={16} className="text-volt" /> {t('أو اعمل بوكسك بنفسك', 'Or build your own')}
+              </Link>
               <Link href="/shop?cat=boxes" className="text-small font-bold text-muted underline-offset-4 hover:text-volt hover:underline">
                 {t('شوف باقي البوكسات', 'See all boxes')}
               </Link>

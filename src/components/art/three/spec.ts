@@ -15,6 +15,7 @@ const BOX_CONTENTS: Record<string, [string, string?][]> = {
   'box-brother': [['creatine-mono', 'none'], ['creatine-mono', 'blue'], ['smartwatch', 'black']],
   'box-starter': [['creatine-mono', 'none'], ['bcaa', 'lemon'], ['shaker', 'black']],
   'box-shred': [['preworkout-volt', 'punch'], ['l-carnitine'], ['multivitamin']],
+  'box-custom': [['whey-isolate', 'choc'], ['bottle', 'volt'], ['creatine-mono', 'none']],
 };
 
 export function specOf(p: Product, flavor?: string): ModelSpec {

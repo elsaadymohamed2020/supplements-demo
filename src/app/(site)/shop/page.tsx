@@ -15,6 +15,14 @@ import { Empty, Skeleton } from '@/components/ui';
 import { ProductArt } from '@/components/art/ProductArt';
 import { ProductCard } from '@/components/site/ProductCard';
 import { StageBackdrop } from '@/components/pdp/Stage';
+import { BoxArt } from '@/components/box/BoxArt';
+
+const SAMPLE_BOX = [
+  { pid: 'whey-isolate', size: '', flavor: 'choc' },
+  { pid: 'hoodie', size: '', flavor: 'volt' },
+  { pid: 'shaker', size: '', flavor: 'black' },
+  { pid: 'creatine-mono', size: '' },
+];
 
 type Sort = 'popular' | 'low' | 'high' | 'rating';
 
@@ -113,8 +121,8 @@ function ShopInner() {
   ));
 
   const items = list.map((p, i) => ({ kind: 'p' as const, p, i }));
-  type Cell = (typeof items)[number] | { kind: 'promo' };
-  const grid: Cell[] = showPromo ? [...items.slice(0, 5), { kind: 'promo' }, ...items.slice(5)] : items;
+  type Cell = (typeof items)[number] | { kind: 'promo' } | { kind: 'builder' };
+  const grid: Cell[] = showPromo ? [...items.slice(0, 5), { kind: 'promo' }, ...items.slice(5)] : cat === 'boxes' && !q ? [{ kind: 'builder' }, ...items] : items;
 
   return (
     <div className="pb-16">
@@ -287,7 +295,21 @@ function ShopInner() {
           <motion.div layout className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-4 md:grid-cols-3 xl:grid-cols-4">
             <AnimatePresence mode="popLayout">
               {grid.map((it) =>
-                it.kind === 'promo' ? (
+                it.kind === 'builder' ? (
+                  <motion.div key="builder" layout initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.35 }} className="col-span-2 min-w-0">
+                    <Link href="/box-builder" className="group relative isolate grid h-full min-h-[300px] grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] overflow-hidden rounded-[1.6rem] border border-volt/40 bg-surface">
+                      <div className="relative z-10 flex flex-col p-5 sm:p-8">
+                        <p className="eyebrow">{t('جديد', 'New')}</p>
+                        <p className="h-display mt-3 text-[clamp(1.7rem,4.2vw,3rem)] text-ink">{t('اعمل البوكس بتاعك', 'Build your own box')}</p>
+                        <p className="mt-2 text-small text-muted">{t('اختار من 3 لـ 6 منتجات، خصم لحد 20٪، واسمك على البوكس.', 'Pick 3 to 6 products, up to 20% off, your name on the box.')}</p>
+                        <span className="btn-volt mt-auto w-fit px-4 py-2.5 text-small">
+                          {t('ابدأ دلوقتي', 'Start building')} <Arrow size={15} />
+                        </span>
+                      </div>
+                      <BoxArt picks={SAMPLE_BOX} color="volt" name={t('اسمك', 'YOUR NAME')} small className="h-full min-h-[260px] transition-transform duration-700 group-hover:scale-[1.03]" />
+                    </Link>
+                  </motion.div>
+                ) : it.kind === 'promo' ? (
                   <motion.div key="promo" layout initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.35 }} className="col-span-2 min-w-0">
                     <Link href="/shop?cat=boxes" className="group relative isolate flex h-full min-h-[300px] overflow-hidden rounded-[1.6rem]">
                       <StageBackdrop accent="#d6ec1f" className="-z-10" />

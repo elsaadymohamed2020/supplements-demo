@@ -1,4 +1,5 @@
 import type { L } from '@/config/brand';
+import type { CustomBox } from '@/lib/box';
 
 export type OrderStatus = 'pending' | 'confirmed' | 'packed' | 'shipped' | 'delivered' | 'cancelled';
 export type PayMethod = 'cod' | 'card' | 'instapay' | 'vodafone' | 'fawry';
@@ -6,7 +7,8 @@ export type PayMethod = 'cod' | 'card' | 'instapay' | 'vodafone' | 'fawry';
 export type PayStatus = 'paid' | 'cod' | 'awaiting' | 'unpaid' | 'refunded';
 export type Channel = 'site' | 'whatsapp' | 'tiktok';
 
-export type OrderItem = { pid: string; size: string; flavor?: string; qty: number; price: number };
+/** box: the picks of a build-your-own box (pid box-custom) */
+export type OrderItem = { pid: string; size: string; flavor?: string; qty: number; price: number; box?: CustomBox };
 export type Order = {
   id: string;
   createdAt: string;
@@ -107,7 +109,7 @@ export type Coupon = {
   min?: number;
 };
 
-export type CartLine = { key: string; pid: string; size: string; flavor?: string; qty: number };
+export type CartLine = { key: string; pid: string; size: string; flavor?: string; qty: number; box?: CustomBox };
 
 export type State = {
   v: number;

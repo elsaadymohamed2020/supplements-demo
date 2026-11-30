@@ -11,6 +11,7 @@ import { computeTotals, useStore } from '@/store/store';
 import { cn, EASE } from '@/lib/utils';
 import { Sheet } from '@/components/ui';
 import { ProductStage } from './ProductCard';
+import { BoxArt, boxNames } from '@/components/box/BoxArt';
 
 /** two-stage progress: free delivery, then a free shaker */
 export function ShipProgress({ subtotal, hasBox, className }: { subtotal: number; hasBox?: boolean; className?: string }) {
@@ -70,7 +71,7 @@ const UPSELL = ['creatine-mono', 'shaker', 'bcaa', 'preworkout-volt', 'whey-isol
 
 export function CartDrawer() {
   const { t, n, money, lang } = useLang();
-  const { cart, cartOpen, setCartOpen, setQty, cartSubtotal, cartHasBox, cartCount, priceOf, visibleProducts, addToCart, stockOf, me } = useStore();
+  const { cart, cartOpen, setCartOpen, setQty, cartSubtotal, cartHasBox, cartCount, priceOf, linePrice, visibleProducts, addToCart, stockOf, me } = useStore();
   const Arrow = lang === 'ar' ? ArrowLeft : ArrowRight;
   const close = () => setCartOpen(false);
   const ids = new Set(cart.map((l) => l.pid));
@@ -129,7 +130,7 @@ export function CartDrawer() {
             </Link>
             <a
               href={waOrderLink(
-                cart.map((l) => ({ name: n(productById(l.pid)!.name), qty: l.qty })),
+                cart.map((l) => ({ name: n(productById(l.pid)!.name) + (l.box ? `: ${boxNames(l.box.picks, n).join(' + ')}` : ''), qty: l.qty })),
                 money(cartSubtotal),
                 lang,
               )}
@@ -182,7 +183,8 @@ export function CartDrawer() {
                 const p = productById(l.pid)!;
                 const size = p.sizes.find((s) => s.id === l.size) ?? p.sizes[0];
                 const fl = p.flavors?.find((f) => f.id === l.flavor);
-                const unit = priceOf(l.pid, l.size);
+                const unit = linePrice(l);
+                const href = l.box ? '/box-builder' : `/product/${p.id}`;
                 return (
                   <motion.li
                     key={l.key}
@@ -195,19 +197,25 @@ export function CartDrawer() {
                   >
                     <div className="pb-3">
                       <div className="flex gap-3.5 rounded-[1.4rem] border border-line bg-surface p-2.5">
-                        <Link href={`/product/${p.id}`} onClick={close} className="shrink-0" aria-label={n(p.name)}>
-                          <ProductStage p={p} flavor={l.flavor} className="h-[108px] w-[88px] rounded-2xl" artClass="h-[94%] w-[94%]" />
+                        <Link href={href} onClick={close} className="shrink-0" aria-label={n(p.name)}>
+                          {l.box ? (
+                            <BoxArt picks={l.box.picks} color={l.box.color} name={l.box.name} small className="h-[108px] w-[88px] rounded-2xl" />
+                          ) : (
+                            <ProductStage p={p} flavor={l.flavor} className="h-[108px] w-[88px] rounded-2xl" artClass="h-[94%] w-[94%]" />
+                          )}
                         </Link>
                         <div className="flex min-w-0 flex-1 flex-col py-1">
                           <div className="flex items-start justify-between gap-2">
-                            <Link href={`/product/${p.id}`} onClick={close} className="line-clamp-2 text-small font-bold leading-snug text-ink hover:text-volt">
+                            <Link href={href} onClick={close} className="line-clamp-2 text-small font-bold leading-snug text-ink hover:text-volt">
                               {n(p.name)}
+                              {l.box?.name && <span className="text-volt"> · {l.box.name}</span>}
                             </Link>
                             <button type="button" onClick={() => setQty(l.key, 0)} className="-me-1 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-subtle transition-colors hover:bg-red/10 hover:text-red" aria-label={t('شيل من السلة', 'Remove')}>
                               <Trash2 size={15} />
                             </button>
                           </div>
-                          <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-caption text-muted">
+                          {l.box && <p className="mt-0.5 line-clamp-2 text-caption text-muted">{boxNames(l.box.picks, n).join(' · ')}</p>}
+                          <p className={cn('mt-0.5 flex min-w-0 items-center gap-1.5 text-caption text-muted', l.box && 'hidden')}>
                             <span className="truncate">{n(size.label)}</span>
                             {fl && (
                               <>

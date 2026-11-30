@@ -14,6 +14,7 @@ import { PAY_METHOD } from '@/lib/labels';
 import { cn, EASE } from '@/lib/utils';
 import { Empty, Mark, Modal } from '@/components/ui';
 import { ProductStage } from '@/components/site/ProductCard';
+import { BoxArt, boxNames } from '@/components/box/BoxArt';
 
 const PHONE_RE = /^01[0125]\d{8}$/;
 
@@ -37,7 +38,7 @@ function scrollToEl(el: Element | null) {
 
 export default function CheckoutPage() {
   const { t, n, money, lang } = useLang();
-  const { cart, cartSubtotal, cartHasBox, priceOf, me, ready, findCoupon, placeOrder } = useStore();
+  const { cart, cartSubtotal, cartHasBox, linePrice, me, ready, findCoupon, placeOrder } = useStore();
   const router = useRouter();
 
   const [f, setF] = useState({ name: '', phone: '', gov: 0, city: '', address: '', note: '' });
@@ -173,14 +174,22 @@ export default function CheckoutPage() {
           return (
             <li key={ln.key} className="flex items-center gap-3">
               <span className="relative shrink-0">
-                <ProductStage p={p} flavor={ln.flavor} className="h-[68px] w-[56px] rounded-xl" artClass="h-[94%] w-[94%]" />
+                {ln.box ? (
+                  <BoxArt picks={ln.box.picks} color={ln.box.color} name={ln.box.name} small className="h-[68px] w-[56px] rounded-xl" />
+                ) : (
+                  <ProductStage p={p} flavor={ln.flavor} className="h-[68px] w-[56px] rounded-xl" artClass="h-[94%] w-[94%]" />
+                )}
                 <span className="num absolute -end-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-volt px-1 text-[0.7rem] text-on-volt ring-2 ring-surface" dir="ltr">
                   {ln.qty}
                 </span>
               </span>
               <span className="min-w-0 flex-1">
-                <span className="line-clamp-1 text-small font-bold text-ink">{n(p.name)}</span>
-                <span className="flex min-w-0 items-center gap-1.5 text-caption text-muted">
+                <span className="line-clamp-1 text-small font-bold text-ink">
+                  {n(p.name)}
+                  {ln.box?.name && <span className="text-volt"> · {ln.box.name}</span>}
+                </span>
+                {ln.box && <span className="line-clamp-1 text-caption text-muted">{boxNames(ln.box.picks, n).join(' · ')}</span>}
+                <span className={cn('flex min-w-0 items-center gap-1.5 text-caption text-muted', ln.box && 'hidden')}>
                   <span className="truncate">{n(p.sizes.find((s) => s.id === ln.size)!.label)}</span>
                   {fl && (
                     <>
@@ -191,7 +200,7 @@ export default function CheckoutPage() {
                   )}
                 </span>
               </span>
-              <span className="shrink-0 text-small font-bold text-ink">{money(priceOf(ln.pid, ln.size) * ln.qty)}</span>
+              <span className="shrink-0 text-small font-bold text-ink">{money(linePrice(ln) * ln.qty)}</span>
             </li>
           );
         })}

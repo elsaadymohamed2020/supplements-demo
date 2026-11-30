@@ -19,6 +19,7 @@ npm run build
 | Store | `/` | Hero, categories, best sellers, shop by goal, the Tank Box, the FORMETAK Wear drop (live colour switch), live challenge leaderboard, community, brand story, tips, "verify your tub" |
 | | `/shop` | Catalog with category, goal and search filters plus sorting |
 | | `/product/[id]` | Flavour or colour and size variants (S–XXL pills with a weight guide for clothing) with price per serving, nutrition facts, box contents, frequently bought together, reviews, mobile sticky add-to-cart |
+| | `/box-builder` | Build-your-own box: pick 3–6 products (any flavour, colour or size), a box colour and a name printed on the box; live preview, 10/15/20% tiered discount, free delivery. The box is one cart line with its picks; orders show a packing list in the dashboard and stock moves per item (`src/lib/box.ts`) |
 | | Cart drawer | Two-stage progress (free delivery from EGP 1,500, then a free shaker from EGP 3,000), upsells, order via WhatsApp |
 | | Coach (floating, every page) | Offline assistant: stack recommender, workout and nutrition plans, clothing size guide (height + weight), glove and knee-sleeve sizing, order lookup, store FAQ |
 | | `/checkout` | Delivery details (Egyptian governorates), mock payments: cash on delivery, card (with a mock 3-D Secure step), InstaPay, Vodafone Cash, Fawry reference. Coupons (`WELCOME10`) |

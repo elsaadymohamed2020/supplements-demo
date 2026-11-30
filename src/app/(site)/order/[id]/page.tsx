@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Copy, Gift, MapPin, MessageCircle, Package, PartyPopper, Smartphone, Ticket, Truck, Zap } from 'lucide-react';
 import { BRAND, GOVERNORATES, PAY_ACCOUNTS } from '@/config/brand';
 import { productById } from '@/data/catalog';
+import { BoxArt, boxNames } from '@/components/box/BoxArt';
 import { useLang } from '@/context/LangContext';
 import { drawEntries, useStore } from '@/store/store';
 import { ORDER_FLOW, ORDER_STATUS, ORDER_STEP_COPY, PAY_METHOD, PAY_STATUS } from '@/lib/labels';
@@ -208,10 +209,18 @@ function OrderInner() {
                 if (!p) return null;
                 return (
                   <li key={i} className="flex items-center gap-3">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={p.img} alt="" className="h-14 w-14 rounded-xl bg-raised object-cover" />
+                    {it.box ? (
+                      <BoxArt picks={it.box.picks} color={it.box.color} name={it.box.name} small className="h-14 w-14 shrink-0 rounded-xl" />
+                    ) : (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={p.img} alt="" className="h-14 w-14 rounded-xl bg-raised object-cover" />
+                    )}
                     <div className="min-w-0 flex-1">
-                      <p className="line-clamp-1 text-small font-bold">{n(p.name)}</p>
+                      <p className="line-clamp-1 text-small font-bold">
+                        {n(p.name)}
+                        {it.box?.name && <span className="text-volt"> · {it.box.name}</span>}
+                      </p>
+                      {it.box && <p className="line-clamp-2 text-caption text-muted">{boxNames(it.box.picks, n).join(' · ')}</p>}
                       <p className="text-caption text-muted">
                         {n(p.sizes.find((z) => z.id === it.size)?.label ?? p.sizes[0].label)}
                         {it.flavor && ` · ${n(p.flavors?.find((f) => f.id === it.flavor)?.name ?? { ar: '', en: '' })}`} × {it.qty}

@@ -7,6 +7,8 @@ import { Ban, BadgeCheck, Check, ChevronLeft, ChevronRight, Copy, CreditCard, Fi
 import { GOVERNORATES, BRAND } from '@/config/brand';
 import { useLang } from '@/context/LangContext';
 import { productById, sizeOf } from '@/data/catalog';
+import { BoxArt, boxNames } from '@/components/box/BoxArt';
+import { boxHex } from '@/lib/box';
 import { ORDER_FLOW, ORDER_STATUS, ORDER_STEP_COPY, PAY_METHOD, PAY_STATUS } from '@/lib/labels';
 import { cn, EASE } from '@/lib/utils';
 import { useStore, type Order } from '@/store/store';
@@ -27,6 +29,7 @@ function itemMeta(it: Order['items'][number], n: (l: { ar: string; en: string })
   if (!p) return { name: it.pid, variant: '', img: undefined as string | undefined, hex: undefined as string | undefined };
   const size = sizeOf(p, it.size);
   const fl = p.flavors?.find((f) => f.id === it.flavor);
+  if (it.box) return { name: n(p.name), variant: `« ${it.box.name || 'FORMETAK'} » · ${boxNames(it.box.picks, n).join(' + ')}`, img: p.img, hex: boxHex(it.box.color) };
   return { name: n(p.name), variant: [n(size.label), fl ? n(fl.name) : ''].filter(Boolean).join(' · '), img: p.img, hex: fl?.hex };
 }
 
@@ -155,13 +158,30 @@ function Body({ o }: { o: Order }) {
             const meta = itemMeta(it, n);
             return (
               <li key={i} className="flex items-center gap-3 p-3">
-                <Thumb src={meta.img} className="h-14 w-14" />
+                {it.box ? <BoxArt picks={it.box.picks} color={it.box.color} name={it.box.name} small className="h-14 w-14 shrink-0 rounded-xl" /> : <Thumb src={meta.img} className="h-14 w-14" />}
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-small font-semibold text-ink">{meta.name}</div>
-                  <div className="mt-0.5 flex items-center gap-1.5 truncate text-caption text-subtle">
-                    {meta.hex && <span className="h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-line-strong" style={{ background: meta.hex }} />}
-                    {meta.variant}
-                  </div>
+                  {it.box ? (
+                    <div className="mt-1 space-y-1">
+                      <div className="flex items-center gap-1.5 text-caption text-subtle">
+                        <span className="h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-line-strong" style={{ background: boxHex(it.box.color) }} />
+                        {t('الاسم على البوكس', 'Name on box')}: <span className="font-bold text-ink">{it.box.name || 'FORMETAK'}</span>
+                      </div>
+                      <ul className="space-y-0.5 text-caption text-muted">
+                        {boxNames(it.box.picks, n).map((x, k) => (
+                          <li key={k} className="flex items-center gap-1.5">
+                            <span className="h-3 w-3 shrink-0 rounded-[3px] border border-line-strong" aria-hidden />
+                            {x}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : (
+                    <div className="mt-0.5 flex items-center gap-1.5 truncate text-caption text-subtle">
+                      {meta.hex && <span className="h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-line-strong" style={{ background: meta.hex }} />}
+                      {meta.variant}
+                    </div>
+                  )}
                 </div>
                 <div className="shrink-0 text-end">
                   <div className="num text-small text-ink">{money(it.price * it.qty)}</div>

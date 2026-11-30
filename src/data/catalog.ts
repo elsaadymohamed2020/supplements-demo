@@ -407,7 +407,7 @@ function wear(rows: [string, string, string, string, string, number, Flavor[], P
     name: lbl(ar, en),
     short: lbl(sAr, sEn),
     desc: lbl(`${sAr}. من مجموعة FORMETAK Wear، بطبعة فورمتك على الصدر.`, `${sEn}. Part of FORMETAK Wear, with the FORMETAK chest print.`),
-    img: `/images/products/${id}.jpg`,
+    img: `/renders/${id}__${colors[0].id}.webp`,
     sizes: (['S', 'M', 'L', 'XL', 'XXL'] as const).map((z) => ({ id: z.toLowerCase(), label: lbl(z, z), price: z === 'XXL' ? price + 50 : price })),
     flavors: colors,
     rating,
@@ -425,7 +425,7 @@ function gear(id: string, ar: string, en: string, sAr: string, sEn: string, pric
     name: lbl(ar, en),
     short: lbl(sAr, sEn),
     desc: lbl(`${sAr}. من مستلزمات فورمتك للجيم.`, `${sEn}. From the FORMETAK gym gear line.`),
-    img: `/images/products/${id}.jpg`,
+    img: `/renders/${id}__${colors?.[0]?.id ?? 'default'}.webp`,
     sizes: sizes ? sizes.map((z) => ({ id: z.toLowerCase(), label: lbl(z, z), price })) : [{ id: 'one', label: lbl('مقاس واحد', 'One size'), price }],
     flavors: colors,
     rating,
@@ -435,7 +435,23 @@ function gear(id: string, ar: string, en: string, sAr: string, sEn: string, pric
   };
 }
 
-export const productById = (id: string) => PRODUCTS.find((p) => p.id === id);
+/** the build-your-own box: not listed in the shop, built on /box-builder, priced from its picks */
+export const CUSTOM_BOX: Product = {
+  id: 'box-custom',
+  cat: 'boxes',
+  goals: [],
+  name: lbl('بوكس على مزاجك', 'Build-your-own box'),
+  short: lbl('اختار من 3 لـ 6 منتجات ولون البوكس واسمك عليه', 'Pick 3 to 6 products, the box colour and your name on it'),
+  desc: lbl('بوكس فورمتك اللي بتجمّعه بنفسك: مكملات ولبس وعدة، بخصم لحد 20٪ وشحن مجاني واسمك مطبوع عليه.', 'The FORMETAK box you put together yourself: supplements, wear and gear, up to 20% off, free delivery and your name printed on it.'),
+  img: '/renders/box-custom__default.webp',
+  sizes: [{ id: 'custom', label: lbl('بوكس مخصص', 'Custom box'), price: 0 }],
+  rating: 4.9,
+  reviews: 58,
+  badge: 'box',
+  benefits: [lbl('خصم لحد 20٪', 'Up to 20% off'), lbl('شحن مجاني', 'Free delivery'), lbl('اسمك على البوكس', 'Your name on the box')],
+  use: lbl('كل منتج جوه البوكس ليه طريقة استخدامه على صفحته.', 'Each product in the box has its own how-to on its page.'),
+};
+export const productById = (id: string) => PRODUCTS.find((p) => p.id === id) ?? (id === CUSTOM_BOX.id ? CUSTOM_BOX : undefined);
 /** wear and gear pick a colour (not a flavour) */
 export const isKit = (p: Pick<Product, 'cat'>) => p.cat === 'accessories' || p.cat === 'apparel';
 export const sizeOf = (p: Product, sizeId: string) => p.sizes.find((s) => s.id === sizeId) ?? p.sizes[0];

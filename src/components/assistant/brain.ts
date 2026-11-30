@@ -621,6 +621,18 @@ export function reply(input: string, flow: Flow, ctx: BrainContext): BrainReply 
     if (readBody(input).weight) return sizeStep(input, { kind: 'size', product: pid }, lang);
     return sizeIntro(pid, lang);
   }
+  // build-your-own box
+  if (has(t, ['اعمل بوكس', 'اعملي بوكس', 'اعمل البوكس', 'بوكس على مزاجي', 'بوكس بنفسي', 'اجمع بوكس', 'بوكس مخصص', 'بوكس خاص', 'custom box', 'build a box', 'build my box', 'build my own', 'own box']))
+    return {
+      text: T(
+        lang,
+        'تقدر تجمّع البوكس بنفسك 🎁 اختار من 3 لـ 6 منتجات (مكملات ولبس وعدة)، ولون البوكس، واسمك يتطبع عليه. الخصم 10٪ على 3 منتجات، 15٪ على 4، و20٪ من 5 وطالع، والشحن مجاني.',
+        'You can build your own box 🎁 Pick 3 to 6 products (supplements, wear and gear), a box colour, and your name printed on it. 10% off with 3 items, 15% with 4, 20% from 5, and free delivery.',
+      ),
+      cards: [{ type: 'link', href: '/box-builder', label: T(lang, 'اعمل البوكس بتاعك', 'Build your box') }],
+      chips: [T(lang, 'رشحلي ستاك', 'Recommend a stack'), T(lang, 'مقاسي في اللبس', 'My clothing size')],
+      flow: null,
+    };
   // wear / gear recommendations (not the supplement stack)
   const kitIds = findProducts(t).filter((id) => isKit(productById(id)!));
   if (kitIds.length && has(t, W.recommend)) {
@@ -750,6 +762,7 @@ export function __selfTest() {
     ['بكام الهودي', ctx],
     ['tank top price', en],
     ['What size should I get in the Compression Tee? 1.85 and 90kg', en],
+    ['عايز اعمل بوكس على مزاجي', ctx],
   ];
   return samples.map(([q, c]) => `${q} → ${reply(q, null, c).text.split('\n')[0]}`);
 }

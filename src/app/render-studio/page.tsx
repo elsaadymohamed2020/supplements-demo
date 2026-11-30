@@ -8,7 +8,7 @@ pm run dev, open /render-studio, press "Render all". Re-run after changing produ
 import { useEffect, useRef, useState } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { PRODUCTS } from '@/data/catalog';
+import { CUSTOM_BOX, PRODUCTS } from '@/data/catalog';
 import { FLOOR_Y, loadLabelFont, ProductModel, StudioEnv, StudioLights, type ModelSpec } from '@/components/art/three/models';
 import { allRenderJobs, specOf } from '@/components/art/three/spec';
 
@@ -60,7 +60,8 @@ function RenderStudio() {
     setBusy(true);
     // ?only=tee-pump,hoodie limits the run to those products
     const only = new URLSearchParams(window.location.search).get('only')?.split(',');
-    const jobs = allRenderJobs(only ? PRODUCTS.filter((p) => only.includes(p.id)) : PRODUCTS);
+    const all = [...PRODUCTS, CUSTOM_BOX];
+    const jobs = allRenderJobs(only ? all.filter((p) => only.includes(p.id)) : all);
     for (const j of jobs) {
       setSpec(specOf(j.p, j.flavor));
       await frame();
